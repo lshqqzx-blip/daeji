@@ -25,6 +25,9 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 #hint{margin:0;padding:8px 16px 12px;color:var(--sub);min-height:41px}#empty{max-width:30em;padding:24px;color:var(--sub);text-align:center}
 #images{flex:1;min-height:0;overflow:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .slot{background:var(--paper);border:1px dashed #949ba4;padding:14px;min-height:240px;cursor:pointer}.slot.has{border-style:solid}.slot img{max-width:100%;display:block;margin-top:10px}.slot p{margin:0 0 6px;color:var(--sub)}
+#zoning{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:12px}.zmap{height:62vh}.zmap svg{width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;font-size:13px}.legend i{display:inline-block;width:18px;height:12px;margin-right:6px;background:var(--c);border:1px solid #8a8f98}.legend i.district{background:none;border:2px dashed var(--c)}
+.uses th,.uses td{text-align:left;padding:6px 8px}.src{color:var(--sub);font-size:12px}
 dl{margin:0 0 18px}dl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);flex:0 0 64px}dd{margin:0;font-weight:700}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}tbody th{font-weight:400;color:var(--sub)}
 #summary ul,#cautions{padding-left:18px;margin:14px 0;font-size:13px;color:var(--sub)}#summary{margin-bottom:24px}#out{display:grid;gap:8px;margin-bottom:22px}a{color:var(--focus)}
@@ -38,8 +41,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
-<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
+<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
+<div id="zoning" hidden></div>
 <div id="images" hidden><section class="slot" id="placeSlot" tabindex="0"><h2>위치도</h2><p id="placeHelp"></p><img alt="넣은 위치도" hidden><img id="placeRemote" alt="브이월드 지도" hidden></section>
 <section class="slot" id="eumSlot" tabindex="0"><h2>토지이음 확인도면</h2><p>토지이음에서 '도면 크게 보기'를 열고 Win+Shift+S로 캡처한 뒤, 이 칸을 누르고 Ctrl+V로 붙여넣으세요.</p><a id="eumLink" target="_blank" rel="noopener" hidden>이 필지의 토지이음 페이지 열기</a><img alt="넣은 확인도면" hidden></section></div><p id="hint"></p></main>
 <aside><h2>내려받기</h2><div id="out"><button id="ppt" class="main" disabled>PPT 저장</button><button id="dxf" disabled>DXF 저장</button></div><h2>검토 결과</h2><div id="summary"><p style="color:var(--sub)">분석하면 여기에 규모가 나옵니다.</p></div><h2>주의</h2><ul id="cautions"></ul></aside>
@@ -549,7 +553,7 @@ const Core = (() => {
 
 // 도면 요소를 한 번 만들어 화면, DXF, PPT에 함께 쓴다.
 const LAYERS = { // CAD 색번호, 선색, 선굵기(pt), 점선
-  CADA: [8, "8A8F98", .5], ROAD: [9, "B9BEC6", .5], BLDG: [252, "A9AFB8", .5], ZONE: [6, "A64D79", 1],
+  CADA: [8, "8A8F98", .5], ROAD: [9, "B9BEC6", .5], BLDG: [252, "A9AFB8", .5], ZONE: [6, "A64D79", 1], FACIL: [4, "7C8794", .5], DIST: [6, "A64D79", 1.5, 1],
   SITE: [1, "C8102E", 2.25], SETBACK: [30, "E07B00", 1.25, 1], SUN: [5, "1F5FBF", 1, 1],
   ENVELOPE: [3, "2E7D32", 1.5], JIBUN: [7, "4A4F57", .5], DIM: [2, "C8102E", .5],
 };
@@ -593,10 +597,10 @@ const Draw = (() => {
     if (!env.setback.isEmpty()) out.push(...lines("SETBACK", env.setback.getBoundary().intersection(site)));
     return out;
   }
-  const zoneLines = (m, frame) => m.zones.flatMap(z => outline("ZONE", z.geom.intersection(frame)));
+  const zoneLines = (m, frame) => m.zones.flatMap(z => outline({ zone: "ZONE", district: "DIST", facility: "FACIL" }[z.cls] || "ZONE", z.geom.intersection(frame)));
   function zoneLabels(m, frame) {
     const hole = m.site.buffer(25);
-    return m.zones.flatMap(z => { const g = z.geom.intersection(frame).difference(hole); return g.getArea() > 200 ? [label("ZONE", K.inside(K.largest(g)), z.name, 2)] : []; });
+    return m.zones.filter(z => z.cls !== "facility").flatMap(z => { const g = z.geom.intersection(frame).difference(hole); return g.getArea() > 200 ? [label("ZONE", K.inside(K.largest(g)), z.name, 2)] : []; });
   }
   // 대지 안쪽 한 점을 지나는 남북 단면. 가로는 북쪽 거리, 세로는 높이.
   function section(m) {
@@ -649,6 +653,64 @@ const Dxf = (() => {
   return { write };
 })();
 
+// 토지이음 지도처럼 보이도록 지역·지구를 색으로 나타낸다. 색은 눈에 익은 계열을 따랐을 뿐 공식 색상표는 아니다.
+const Zoning = (() => {
+  // [브이월드 레이어, 이름, 종류]. zone 은 용도지역(면 채움), district 는 지구·구역(점선), facility 는 도시계획시설.
+  const SOURCES = [
+    ["LT_C_UQ111", "도시지역", "zone"], ["LT_C_UQ112", "관리지역", "zone"], ["LT_C_UQ113", "농림지역", "zone"], ["LT_C_UQ114", "자연환경보전지역", "zone"],
+    ["LT_C_UQ121", "경관지구", "district"], ["LT_C_UQ123", "고도지구", "district"], ["LT_C_UQ124", "방화지구", "district"], ["LT_C_UQ125", "방재지구", "district"],
+    ["LT_C_UQ126", "보호지구", "district"], ["LT_C_UQ128", "취락지구", "district"], ["LT_C_UQ129", "개발진흥지구", "district"], ["LT_C_UQ130", "특정용도제한지구", "district"],
+    ["LT_C_UPISUQ161", "지구단위계획구역", "district"], ["LT_C_UD801", "개발제한구역", "district"], ["LT_C_UQ162", "도시자연공원구역", "district"],
+    ["LT_C_UO101", "교육환경보호구역", "district"], ["LT_C_UO301", "국가유산 지정·보호구역", "district"], ["LT_C_UM710", "상수원보호구역", "district"],
+    ["LT_C_UPISUQ151", "도로", "facility"], ["LT_C_UPISUQ152", "교통시설", "facility"], ["LT_C_UPISUQ153", "공간시설", "facility"], ["LT_C_UPISUQ154", "유통·공급시설", "facility"],
+    ["LT_C_UPISUQ155", "공공·문화체육시설", "facility"], ["LT_C_UPISUQ156", "방재시설", "facility"], ["LT_C_UPISUQ159", "기타 기반시설", "facility"],
+  ];
+  const FILL = [["제1종전용주거", "FFFBD1"], ["제2종전용주거", "FFF6B0"], ["제1종일반주거", "FFF29A"], ["제2종일반주거", "FFE57A"], ["제3종일반주거", "FFD454"], ["준주거", "FFBC66"],
+    ["중심상업", "F48A8A"], ["일반상업", "F8A5A5"], ["근린상업", "FBC1C1"], ["유통상업", "F7B2C8"], ["전용공업", "C3A1DE"], ["일반공업", "D3B8E8"], ["준공업", "E3D0F2"],
+    ["보전녹지", "8FCB8F"], ["생산녹지", "B4DC9C"], ["자연녹지", "D3EDBE"], ["보전관리", "B9D7C3"], ["생산관리", "D5E3B5"], ["계획관리", "F0E2C0"], ["농림", "C9DF8A"], ["자연환경", "9FD3C7"]];
+  const LINE = { 지구단위계획구역: "D0006F", 고도지구: "7A4B00", 경관지구: "00796B", 개발제한구역: "1B5E20", 교육환경보호구역: "6A1B9A", "국가유산 지정·보호구역": "8D4A2B", 방화지구: "D84315" };
+  const color = z => z.cls === "zone" ? (FILL.find(([w]) => z.name.startsWith(w)) || [0, "E4E4E4"])[1] : z.cls === "facility" ? (z.kind === "도로" ? "C9CED6" : "A9D3E8") : LINE[z.name] || "A64D79";
+
+  function feature(f, [, kind, cls]) {
+    const p = f.properties || {};
+    let name = p.uname || kind;
+    if (cls === "zone" && (!p.uname || p.uname === "도시지역")) return null; // 세부 용도지역이 없는 바탕 도형
+    if (cls === "facility") name = `도시계획시설(${p.atr_nam || p.scl_nam || p.mls_nam || kind})`;
+    return { name, kind, cls, label: cls === "facility" ? [p.dgm_nm, p.exc_nam].filter(Boolean).join(" ") : "", geom: Core.read(f.geometry) };
+  }
+  // 대지와의 관계: 면적이 거의 전부면 포함, 일부면 저촉, 경계만 닿으면 접함
+  function relations(zones, site) {
+    const out = new Map(), A = site.getArea();
+    for (const z of zones) {
+      if (z.geom.distance(site) > .5) continue;
+      const k = `${z.cls}|${z.name}|${z.label}`, r = out.get(k) || { name: z.name, cls: z.cls, label: z.label, area: 0 };
+      r.area += z.geom.intersection(site).getArea(); out.set(k, r);
+    }
+    return [...out.values()].map(r => ({ ...r, rel: r.area > A * .98 ? "포함" : r.area > 1 ? "저촉" : "접함" })).sort((a, b) => b.area - a.area);
+  }
+  const visible = (zones, frame) => zones.map(z => ({ z, g: z.geom.intersection(frame) })).filter(v => v.g.getArea() > 1).sort((a, b) => b.g.getArea() - a.g.getArea());
+  function map(m, frame) {
+    const v = visible(m.zones, frame), out = [], lots = [...m.around, ...m.parcels];
+    for (const cls of ["zone", "facility"]) for (const { z, g } of v.filter(x => x.z.cls === cls)) out.push(...Draw.outline(cls === "zone" ? "ZONE" : "FACIL", g, color(z)));
+    for (const p of lots) out.push(...Draw.outline("CADA", p.geom.intersection(frame)));
+    for (const g of m.buildings) out.push(...Draw.outline("BLDG", g.intersection(frame)));
+    for (const { z, g } of v.filter(x => x.z.cls === "district")) out.push(...Draw.outline("DIST", g).map(s => ({ ...s, color: color(z) })));
+    for (const p of lots) { const g = p.geom.intersection(frame); if (g.getArea() > 40) out.push(Draw.label("JIBUN", Core.inside(g), `${p.jibun} ${p.jimok}`)); }
+    return out;
+  }
+  function legend(m, frame) {
+    const out = new Map();
+    for (const { z } of visible(m.zones, frame)) out.set(z.name, { name: z.name, cls: z.cls, color: color(z) });
+    return [...out.values()].sort((a, b) => ["zone", "district", "facility"].indexOf(a.cls) - ["zone", "district", "facility"].indexOf(b.cls));
+  }
+  // 토지이용계획 속성조회 결과를 필지별 행으로 정리한다. 없으면 도형으로 겹쳐 본 결과를 쓴다.
+  function rows(m) {
+    const official = m.parcels.flatMap(p => (m.uses?.[p.pnu] || []).map(u => [p.jibun, u.name, u.rel]));
+    return { official: official.length > 0, list: official.length ? official : m.relations.map(r => ["대지 전체", r.name + (r.label ? ` ${r.label}` : ""), r.rel]) };
+  }
+  return { SOURCES, color, feature, relations, map, legend, rows };
+})();
+
 // A3 가로 PPT. 도면은 편집할 수 있는 도형으로, 표준 축척에 맞춰 그린다. 길이 단위는 mm.
 const Deck = (() => {
   const SCALES = [100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 3000, 5000];
@@ -696,7 +758,7 @@ const Deck = (() => {
     }
 
     const { site, rules: r, env, base, full, frame, images } = m, A = site.getArea(), fb = Core.bounds(frame), sum = f => f.reduce((a, v) => a + v.area, 0);
-    const g = Draw.ground(m, frame), border = Draw.outline("SITE", site), zl = Draw.zoneLines(m, frame);
+    const g = Draw.ground(m, frame), border = Draw.outline("SITE", site);
     let s = slide("설계개요");
     table(s, 15, 36, [55, 335], [["항목", "내용"], ["대지위치", info.title], ["지번", m.parcels.map(p => p.jibun).join(", ")], ["용도", info.use], ["대지면적", `${nf(A)}㎡ (도면상 면적, 토지대장과 대조 필요)`],
       ["용도지역·지구", m.zoneNames.join(", ") || "확인하지 못함"], ["접한 도로 폭", [...new Set(m.fronts.map(f => Math.round(f.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "지적도에서 찾지 못함"],
@@ -707,9 +769,18 @@ const Deck = (() => {
     rows(s, 15, 226, 390, 36, ["층별 면적은 건축할 수 있는 영역을 모두 쓴 이론상 최대값입니다. 코어, 주차, 조경을 배치하면 줄어듭니다.", `주차는 지상 연면적을 ${r.parking}㎡당 1대로 계산했습니다. 완화 용적률은 적용 대상인지 구청 확인이 필요합니다.`], 13, { color: GRAY });
     if (images.place) { s = slide("위치도"); image(s, images.place, 15, 34, 390, 232); text(s, 15, 270, 390, 7, "지도 자료: 브이월드 또는 직접 넣은 이미지", 12, { color: GRAY }); }
     s = slide("지적 현황도"); drawing(s, [...g, ...border], fb, 15, 34, 390, 232);
-    if (zl.length || images.eum) {
-      s = slide("토지이용계획"); drawing(s, [...g, ...zl, ...Draw.zoneLabels(m, frame), ...border], fb, 15, 34, images.eum ? 190 : 390, images.eum ? 200 : 232);
-      if (images.eum) { image(s, images.eum, 215, 34, 190, 200); text(s, 215, 238, 190, 8, "토지이음 확인도면 (참고용)", 13, { color: GRAY }); }
+    s = slide("토지이용계획도"); drawing(s, [...Zoning.map(m, frame), ...border], fb, 15, 34, images.eum ? 190 : 300, images.eum ? 200 : 232);
+    if (images.eum) { image(s, images.eum, 215, 34, 190, 170); text(s, 215, 206, 190, 8, "토지이음 확인도면 (참고용)", 13, { color: GRAY }); }
+    Zoning.legend(m, frame).slice(0, images.eum ? 8 : 22).forEach((l, i) => {
+      const x = images.eum ? 215 + (i % 2) * 95 : 325, y = images.eum ? 218 + Math.floor(i / 2) * 9 : 38 + i * 9;
+      s.addShape("rect", { x: IN(x), y: IN(y), w: IN(8), h: IN(5), ...(l.cls === "district" ? { line: { color: l.color, width: 1.5, dashType: "dash" } } : { fill: { color: l.color }, line: { color: "8A8F98", width: .5 } }) });
+      text(s, x + 11, y, images.eum ? 82 : 72, 6, l.name, 10);
+    });
+    text(s, 15, 270, 390, 7, "브이월드 자료로 작성한 참고 도면이며 토지이용계획확인서가 아닙니다.", 11, { color: GRAY });
+    const uses = Zoning.rows(m);
+    for (let i = 0; i < Math.max(1, uses.list.length); i += 20) {
+      s = slide("지역·지구 지정 현황"); table(s, 15, 36, [70, 270, 50], [["필지", "지역·지구 등", "저촉 여부"], ...uses.list.slice(i, i + 20)], 12, 10);
+      text(s, 15, 262, 390, 7, uses.official ? "출처: 브이월드 토지이용계획 속성조회" : "출처: 브이월드 도형 겹침 계산. 다른 법령에 따른 지정 사항은 빠져 있을 수 있습니다.", 11, { color: GRAY });
     }
     s = slide("건축선과 정북일조 검토"); drawing(s, [...g, ...Draw.review(m), ...border, ...Draw.dims(site)], Core.bounds(site.buffer(8)), 15, 34, 265, 232);
     table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ["10m 이하", "1.5m"], ["10m 초과 17m 이하", "5m"], ...Draw.SUN.slice(2).map(h => [`${h}m`, `${Seoul.sunDistance(h)}m`])], 13, 9);
@@ -746,14 +817,14 @@ const Vworld = (() => {
       const timer = setTimeout(() => done(no, new Error("브이월드가 30초 안에 응답하지 않았습니다. 잠시 뒤 다시 시도하세요.")), 30000);
       window[cb] = v => done(ok, v);
       el.onerror = () => done(no, new Error("브이월드에 연결하지 못했습니다. 인터넷 연결과 보안 프로그램을 확인하세요."));
-      el.src = `https://api.vworld.kr/req/${path}?${new URLSearchParams({ ...params, format: "json", callback: cb })}`;
+      el.src = `https://api.vworld.kr/${path}?${new URLSearchParams({ ...params, format: "json", callback: cb })}`;
       document.head.append(el);
     });
   }
   function client(key, domain) {
     const auth = domain ? { key, domain } : { key };
     async function ask(path, params) {
-      const r = (await call(path, { ...params, ...auth }))?.response;
+      const r = (await call(`req/${path}`, { ...params, ...auth }))?.response;
       if (r?.status === "NOT_FOUND") return null;
       if (r?.status !== "OK") throw new Error(`브이월드 오류: ${r?.error?.text || "알 수 없는 응답입니다"}${/KEY/.test(r?.error?.code || "") ? " 인증키와 서비스 주소가 발급 내용과 같은지 확인하세요." : ""}`);
       return r;
@@ -765,6 +836,14 @@ const Vworld = (() => {
           if (r) return { x: Number(r.result.point.x), y: Number(r.result.point.y), type };
         }
         throw new Error(`주소를 찾지 못했습니다: ${address}`);
+      },
+      // 토지이용계획 속성조회(국가중점데이터). 토지이용계획확인서의 지역·지구 목록에 해당한다.
+      async landUse(pnu) {
+        const site = domain || (/^https?:/.test(location.protocol) ? location.origin : "");
+        const r = await call("ned/data/getLandUseAttr", { pnu, numOfRows: 200, pageNo: 1, key, ...(site ? { domain: site } : {}) });
+        const list = r?.landUses?.field;
+        if (!list) { const m = r?.response?.error?.text || r?.landUses?.resultMsg; if (m || !r?.landUses) throw new Error(m || "알 수 없는 응답입니다"); return []; }
+        return [].concat(list).map(u => ({ name: u.prposAreaDstrcCodeNm, rel: u.cnflcAtNm || "" })).filter(u => u.name);
       },
       async features(data, b) {
         const out = [];
@@ -780,8 +859,6 @@ const Vworld = (() => {
   }
   return { client };
 })();
-const OVERLAYS = { 도시지역: "LT_C_UQ111", 경관지구: "LT_C_UQ121", 고도지구: "LT_C_UQ123", 지구단위계획구역: "LT_C_UPISUQ161" };
-
 function expand(text) { // "서울특별시 강남구 도곡동 544-5, 544-6" → 지번마다 완전한 주소
   const p = text.split(",").map(s => s.trim().replace(/\s+/g, " ")).filter(Boolean);
   if (!p.length) throw new Error("지번을 입력하세요.");
@@ -803,23 +880,24 @@ async function collect(api, addresses, radius) {
     if (f.type === "ROAD") notes.push(`도로명주소 '${f.a}'는 ${hit.jibun} 필지로 판단했습니다. 맞는지 확인하세요.`);
     chosen.add(hit.pnu);
   }
-  const opt = async (name, id) => { try { return await api.features(id, b); } catch (e) { notes.push(`${name} 자료를 받지 못했습니다. ${e.message}`); return []; } };
-  const [bld, ...ov] = await Promise.all([opt("건물", "LT_C_SPBD"), ...Object.entries(OVERLAYS).map(([k, v]) => opt(k, v))]);
-  const zones = Object.keys(OVERLAYS).flatMap((k, i) => ov[i].flatMap(f => { const name = f.properties?.uname || (k === "도시지역" ? null : k); return name ? [{ name, geom: Core.read(f.geometry) }] : []; }));
-  return { all, chosen, zones, buildings: bld.map(f => Core.read(f.geometry)), notes };
+  const failed = [], opt = async (name, id) => { try { return await api.features(id, b); } catch (e) { failed.push(name); return []; } };
+  const [bld, ...ov] = await Promise.all([opt("건물", "LT_C_SPBD"), ...Zoning.SOURCES.map(([id, name]) => opt(name, id))]);
+  if (failed.length) notes.push(`다음 자료는 받지 못했습니다: ${failed.join(", ")}. 토지이음에서 확인하세요.`);
+  const zones = Zoning.SOURCES.flatMap((src, i) => ov[i].map(f => Zoning.feature(f, src)).filter(Boolean));
+  return { all, chosen, zones, buildings: bld.map(f => Core.read(f.geometry)), notes, uses: {} };
 }
 function analyse(data, rules, radius, use = { auto: false, address: null, use: "" }) {
   const parcels = data.all.filter(p => data.chosen.has(p.pnu));
   if (!parcels.length) throw new Error("지도에서 대상 필지를 하나 이상 고르세요.");
   const site = Core.merge(parcels); if (!site) throw new Error("고른 필지들이 서로 붙어 있지 않습니다. 붙어 있는 필지만 고르세요.");
   const around = data.all.filter(p => !data.chosen.has(p.pnu)), b = Core.bounds(site);
-  const zoneNames = [...new Set(data.zones.filter(z => z.geom.intersection(site).getArea() > 1).map(z => z.name))].sort();
+  const relations = Zoning.relations(data.zones, site), zoneNames = [...new Set(relations.filter(r => r.rel !== "접함").map(r => r.name))];
   const zoneAreas = zoneNames.map(n => [n, data.zones.filter(z => z.name === n).reduce((t, z) => t + z.geom.intersection(site).getArea(), 0)]);
   const picked = use.address === null ? null : Seoul.pick(zoneAreas, use.address, use.use);
   if (picked && use.auto) Object.assign(rules, picked.values);
   const notes = [...data.notes, ...(picked && use.auto ? picked.notes : [])]; if (!zoneNames.length) notes.push("용도지역을 확인하지 못했습니다. 정북일조 '자동'은 적용하는 것으로 계산합니다.");
   const fronts = Core.frontages(site, around), env = Core.envelope(site, around, zoneNames, fronts, rules);
-  return { picked, parcels, around, site, zoneNames, zones: data.zones, buildings: data.buildings, fronts, env, rules, notes, frame: Core.box([b[0] - radius, b[1] - radius, b[2] + radius, b[3] + radius]),
+  return { relations, uses: data.uses, picked, parcels, around, site, zoneNames, zones: data.zones, buildings: data.buildings, fronts, env, rules, notes, frame: Core.box([b[0] - radius, b[1] - radius, b[2] + radius, b[3] + radius]),
     base: Core.stack(site, env, rules, rules.far), full: Core.stack(site, env, rules, rules.far2) };
 }
 function demoData() { // 실제 땅이 아닌 가상 대지
@@ -827,7 +905,7 @@ function demoData() { // 실제 땅이 아닌 가상 대지
   const G = (a, b, c, d) => ({ type: "Polygon", coordinates: [[R(a, b), R(c, b), R(c, d), R(a, d), R(a, b)]] });
   const L = [["1-5 대", 0, 0, 25, 34], ["1-6 대", 0, -20, 25, 0], ["1-4 대", -18, -20, 0, 34], ["1-3 대", -45, -20, -18, 34], ["1-7 대", 25, -20, 45, 34], ["1-8 대", 45, -20, 75, 34], ["9 도", -200, 34, 200, 79], ["8 도", -200, -26, 200, -20], ["2-1 대", -60, 79, 0, 120], ["2-2 대", 0, 79, 60, 120], ["3-1 대", -60, -70, 0, -26], ["3-2 대", 0, -70, 60, -26]];
   const B = [[3, -15, 21, 24], [-16, -10, -3, 28], [28, -15, 42, 26], [-42, -14, -22, 22], [-40, 85, -10, 110], [8, 84, 50, 112], [-50, -62, -10, -32]];
-  return { all: L.map(([j, ...c]) => Core.parcel({ geometry: G(...c), properties: { pnu: j, jibun: j } })), chosen: new Set(["1-5 대", "1-6 대"]), zones: [{ name: "제3종일반주거지역", geom: Core.box([202700, 543700, 203300, 544300]) }], buildings: B.map(c => Core.read(G(...c))), notes: [] };
+  return { all: L.map(([j, ...c]) => Core.parcel({ geometry: G(...c), properties: { pnu: j, jibun: j } })), chosen: new Set(["1-5 대", "1-6 대"]), zones: [{ name: "제3종일반주거지역", cls: "zone", label: "", geom: Core.box([202700, 543700, 203300, 544300]) }, { name: "지구단위계획구역", cls: "district", label: "", geom: Core.read(G(-45, -20, 75, 34)) }, { name: "도시계획시설(일반도로)", cls: "facility", kind: "도로", label: "광로2류", geom: Core.read(G(-200, 34, 200, 79)) }], buildings: B.map(c => Core.read(G(...c))), notes: [] };
 }
 
 const $ = id => document.getElementById(id), KEY = "daeji.v1";
@@ -857,27 +935,44 @@ function load() {
 function svg(shapes, b, pick) {
   const w = b[2] - b[0], h = b[3] - b[1], u = Math.max(w, h) / 700, X = v => (v - b[0]).toFixed(2), Y = v => (b[3] - v).toFixed(2), path = p => p.map((q, i) => `${i ? "L" : "M"}${X(q[0])} ${Y(q[1])}`).join("");
   let o = `<svg viewBox="0 0 ${w.toFixed(2)} ${h.toFixed(2)}" role="img" aria-label="도면">`;
-  for (const s of shapes) { const [, c, t, d] = LAYERS[s.layer]; if (s.text == null) o += `<path d="${path(s.pts)}${s.closed ? "Z" : ""}" fill="${s.fill ? "#" + s.fill : "none"}" stroke="#${c}" stroke-width="${(t * 1.3 * u).toFixed(3)}"${d ? ` stroke-dasharray="${5 * u} ${3 * u}"` : ""}/>`; }
+  for (const s of shapes) { const [, lc, t, d] = LAYERS[s.layer], c = s.color || lc; if (s.text == null) o += `<path d="${path(s.pts)}${s.closed ? "Z" : ""}" fill="${s.fill ? "#" + s.fill : "none"}" stroke="#${c}" stroke-width="${(t * 1.3 * u).toFixed(3)}"${d ? ` stroke-dasharray="${5 * u} ${3 * u}"` : ""}/>`; }
   if (pick) for (const p of pick) for (const g of Core.polys(p.geom)) o += `<path class="lot${data.chosen.has(p.pnu) ? " on" : ""}" data-pnu="${esc(p.pnu)}" d="${path(Core.ring(g))}Z" tabindex="0" role="button" aria-pressed="${data.chosen.has(p.pnu)}" aria-label="${esc(p.jibun)}"/>`;
   for (const s of shapes) if (s.text != null) { const f = Math.max(9 * u, Math.min(s.size, 16 * u)); o += `<text x="${X(s.at[0])}" y="${Y(s.at[1])}" font-size="${f.toFixed(2)}" fill="#${LAYERS[s.layer][1]}" transform="rotate(${-(s.angle || 0)} ${X(s.at[0])} ${Y(s.at[1])})">${esc(s.text)}</text>`; }
   return o + "</svg>";
 }
 function draw() {
   document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
-  $("images").hidden = tab !== "images"; $("sheet").hidden = tab === "images";
+  $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("sheet").hidden = tab === "images" || tab === "zoning";
   if (!data) return;
-  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층, 파란 점선은 각 높이까지 지을 수 있는 영역, 주황 점선은 건축선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "" }; $("hint").textContent = hint[tab];
+  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층, 파란 점선은 각 높이까지 지을 수 있는 영역, 주황 점선은 건축선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
   if (tab === "map") {
     const f = Core.box(view), m = { around: data.all.filter(p => !data.chosen.has(p.pnu)), parcels: data.all.filter(p => data.chosen.has(p.pnu)), buildings: data.buildings };
     $("sheet").innerHTML = svg([...Draw.ground(m, f), ...(model ? Draw.outline("SITE", model.site) : [])], view, data.all.filter(p => p.jimok !== "도" && p.geom.intersects(f)));
-  } else if (!model) $("sheet").innerHTML = "";
+  } else if (tab === "zoning") zoningView();
+  else if (!model) $("sheet").innerHTML = "";
   else if (tab === "review") $("sheet").innerHTML = svg([...Draw.ground(model, model.frame), ...Draw.review(model), ...Draw.outline("SITE", model.site), ...Draw.dims(model.site)], Core.bounds(model.site.buffer(8)));
   else if (tab === "section") { const s = Draw.section(model); $("sheet").innerHTML = svg(s.shapes, s.bounds); }
+}
+function zoningView() {
+  if (!model) { $("zoning").innerHTML = ""; return; }
+  const f = Core.box(view), r = Zoning.rows(model), eum = !demo && model.parcels.map(p => `<a target="_blank" rel="noopener" href="https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?mode=search&isNoScr=script&pnu=${encodeURIComponent(p.pnu)}">${esc(p.jibun)} 토지이음에서 대조</a>`).join(" · ");
+  $("zoning").innerHTML = `<div class="zmap">${svg([...Zoning.map(model, f), ...Draw.outline("SITE", model.site)], view)}</div>
+  <ul class="legend">${Zoning.legend(model, f).map(l => `<li><i class="${l.cls}" style="--c:#${l.color}"></i>${esc(l.name)}</li>`).join("")}<li><i class="district" style="--c:#C8102E"></i>대상 대지</li></ul>
+  <table class="uses"><thead><tr><th>필지</th><th>지역·지구 등</th><th>저촉 여부</th></tr></thead><tbody>${r.list.map(x => `<tr>${x.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") || '<tr><td colspan="3">확인된 지정 내용이 없습니다.</td></tr>'}</tbody></table>
+  <p class="src">${r.official ? "출처: 브이월드 토지이용계획 속성조회" : "출처: 브이월드 도형을 대지와 겹쳐 계산한 결과입니다. 다른 법령에 따른 지정 사항은 빠져 있을 수 있습니다."}${model.useError ? ` (속성조회 실패: ${esc(model.useError)})` : ""}</p><p>${eum || ""}</p>`;
+}
+// 고른 필지의 토지이용계획 목록을 아직 안 받았으면 받는다.
+async function loadUses() {
+  const d = data; if (demo || !d || !$("key").value.trim()) return;
+  const api = Vworld.client($("key").value.trim(), $("domain").value.trim()), need = [...d.chosen].filter(p => !d.uses[p]);
+  if (!need.length) return;
+  try { for (const pnu of need) d.uses[pnu] = await api.landUse(pnu); d.useError = ""; } catch (e) { d.useError = e.message; }
+  if (d === data) update();
 }
 function summary() {
   const f = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }), m = model, A = m.site.getArea(), sum = a => a.reduce((t, v) => t + v.area, 0);
   const row = (k, ...v) => `<tr><th scope="row">${k}</th>${v.map(x => `<td>${x}</td>`).join("")}</tr>`, both = g => [m.base, m.full].map(g);
-  $("summary").innerHTML = `<dl><div><dt>대지</dt><dd>${esc(m.parcels.map(p => p.jibun).join(", "))}</dd></div><div><dt>대지면적</dt><dd>${f(A)}㎡</dd></div><div><dt>용도지역</dt><dd>${esc(m.zoneNames.join(", ") || "확인 못함")}</dd></div><div><dt>접한 도로</dt><dd>${[...new Set(m.fronts.map(x => Math.round(x.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "없음"}</dd></div></dl>
+  $("summary").innerHTML = `<dl><div><dt>대지</dt><dd>${esc(m.parcels.map(p => p.jibun).join(", "))}</dd></div><div><dt>대지면적</dt><dd>${f(A)}㎡</dd></div><div><dt>지역·지구</dt><dd>${esc(m.zoneNames.join(", ") || "확인 못함")}</dd></div><div><dt>접한 도로</dt><dd>${[...new Set(m.fronts.map(x => Math.round(x.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "없음"}</dd></div></dl>
   <table><thead><tr><th scope="col">규모 검토</th><th scope="col">${m.rules.far}%</th><th scope="col">완화 ${m.rules.far2}%</th></tr></thead><tbody>${row("지상 연면적", ...both(x => f(sum(x)) + "㎡"))}${row("층수", ...both(x => x.length ? x.length + "층" : "불가"))}${row("높이", ...both(x => x.length ? f(x.at(-1).top) + "m" : "-"))}${row("주차", ...both(x => Core.parking(sum(x), m.rules.parking) + "대"))}${row("조경", ...both(x => f(Seoul.landscape(A, sum(x))) + "㎡"))}</tbody></table>${m.notes.length ? `<ul>${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
 }
 function lawInfo() {
@@ -890,6 +985,7 @@ function update() {
   try {
     const address = demo ? "" : $("addr").value.trim(), seoul = demo || /^서울/.test(address) || [...data.chosen][0]?.startsWith("11");
     model = analyse(data, rules(), radius(), { auto: $("auto").checked, address: seoul ? address : null, use: info().use });
+    model.useError = data.useError;
     if (!seoul) model.notes.push("서울 밖의 대지라 조례 값을 자동으로 넣지 않았습니다. 검토 기준을 직접 입력하세요.");
     if ($("auto").checked && model.picked) for (const [k, v] of Object.entries(model.picked.values)) $(`r_${k}`).value = v;
     lawInfo(); summary(); say(demo ? "가상 대지입니다. 실제 땅의 결과가 아닙니다." : "계산을 마쳤습니다. 도면을 확인하고 내려받으세요.", "ok"); }
@@ -904,7 +1000,7 @@ async function run(ev) {
   save(); $("go").disabled = true;
   try {
     rules(); const list = expand($("addr").value), api = Vworld.client(key, $("domain").value.trim());
-    say("필지와 용도지역을 받는 중입니다."); show(await collect(api, list, radius()), false);
+    say("필지와 지역·지구 자료를 받는 중입니다."); show(await collect(api, list, radius()), false); loadUses();
     try { const p = await api.geocode(list[0], "EPSG:4326"); await placeMap(api.mapUrl(p, 17, "GRAPHIC")); } catch (e) { $("placeHelp").textContent = "지도 이미지를 받지 못했습니다. 지도를 캡처해 붙여넣으세요."; }
   } catch (e) { say(e.message, "bad"); } finally { $("go").disabled = false; }
 }
@@ -937,7 +1033,7 @@ $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
 $("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, images }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
-const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); update(); slots(); };
+const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); update(); slots(); loadUses(); };
 $("sheet").addEventListener("click", e => { const p = e.target.closest(".lot"); if (p) toggle(p); });
 $("sheet").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".lot")) { e.preventDefault(); const id = e.target.dataset.pnu; toggle(e.target); document.querySelector(`.lot[data-pnu="${CSS.escape(id)}"]`)?.focus(); } });
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
