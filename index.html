@@ -496,6 +496,21 @@ const Core = (() => {
   const OPEN = new Set(["도", "천", "구", "철"]); // 정북 이격을 잴 때 건너뛰는 지목
   const EMPTY = F.createPolygon();
 
+  // 거의 겹치는 선이 있으면 도형 연산이 "non-noded intersection" 오류를 낸다. 그때만 좌표를 격자(0.1mm, 1mm, 1cm)에 맞춰 다시 계산한다.
+  const snap = (g, scale) => jsts.precision.GeometryPrecisionReducer.reduce(g, new G.PrecisionModel(scale));
+  for (const name of ["union", "intersection", "difference", "symDifference", "buffer"]) {
+    const raw = G.Geometry.prototype[name];
+    G.Geometry.prototype[name] = function (...args) {
+      try { return raw.apply(this, args); }
+      catch (error) {
+        for (const scale of [1e4, 1e3, 1e2]) {
+          try { return raw.apply(snap(this, scale), args.map(a => a instanceof G.Geometry ? snap(a, scale) : a)); } catch { /* 더 성긴 격자로 */ }
+        }
+        throw error;
+      }
+    };
+  }
+
   const C = (x, y) => new G.Coordinate(x, y);
   const line = pts => F.createLineString(pts.map(p => C(p[0], p[1])));
   const point = (x, y) => F.createPoint(C(x, y));
@@ -1145,7 +1160,7 @@ function update() {
     if (!seoul) model.notes.push("서울 밖의 대지라 조례 값을 자동으로 넣지 않았습니다. 검토 기준을 직접 입력하세요.");
     if ($("auto").checked && model.picked) for (const [k, v] of Object.entries(model.picked.values)) $(`r_${k}`).value = v;
     lawInfo(); summary(); say(demo ? "가상 대지입니다. 실제 땅의 결과가 아닙니다." : "계산을 마쳤습니다. 도면을 확인하고 내려받으세요.", "ok"); }
-  catch (e) { model = null; $("summary").innerHTML = ""; say(e.message, "bad"); }
+  catch (e) { model = null; $("summary").innerHTML = ""; say(/Topology|non-noded|side location/.test(`${e.name} ${e.message}`) ? "필지 경계가 복잡해 도형 계산에 실패했습니다. 지번을 알려주시면 고치겠습니다." : e.message, "bad"); if (/Topology|non-noded/.test(e.message)) console.error(e); }
   $("dxf").disabled = $("ppt").disabled = !model; draw();
 }
 function show(d, isDemo) { hidden.clear(); reviewOff.clear(); data = d; demo = isDemo; model = null; images = {}; $("placeRemote").removeAttribute("src"); slots(); const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
