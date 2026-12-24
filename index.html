@@ -33,8 +33,10 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 .heights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.heights button{width:100%;font-size:13px;padding:4px}.heights label{display:flex;align-items:center;gap:4px;margin:4px 0 0}.heights input{margin:0;padding:4px 6px}.heights small{margin:2px 0 0;min-height:18px}
 #review [aria-pressed=false],#reviewTop [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}#review [aria-pressed=false] i,#reviewTop [aria-pressed=false] i{opacity:.25}
 .heights i{display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:3px dashed var(--c)}
-#notice{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#notice h2{margin:0 0 8px}#notice table{margin-bottom:20px;border-top:2px solid var(--sub);table-layout:fixed}
-#notice th,#notice td{border:1px solid var(--line);padding:12px;vertical-align:middle;text-align:left;font-weight:400}#notice th{background:#f5f6f7;color:var(--ink);text-align:center}
+#notice{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#notice h2{font-size:16px;margin:0 0 10px}#notice h3{font-size:14px;margin:0 0 8px}#noticeBody table{margin-bottom:20px;border-top:2px solid var(--sub);table-layout:fixed}
+#noticeBody th,#noticeBody td{border:1px solid var(--line);padding:12px;vertical-align:middle;text-align:left;font-weight:400}#noticeBody th{background:#f5f6f7;color:var(--ink);text-align:center}
+#summary .result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 28px;align-items:start}#summary dl{margin:0}#summary dt{flex-basis:76px}
+@media(max-width:1300px){#summary .result{grid-template-columns:1fr;gap:12px}}
 .uses th,.uses td{text-align:left;padding:6px 8px}.src{color:var(--sub);font-size:12px}
 dl{margin:0 0 18px}dl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);flex:0 0 64px}dd{margin:0;font-weight:700}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}tbody th{font-weight:400;color:var(--sub)}
@@ -49,16 +51,16 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
-<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">지역지구등 지정여부</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
+<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">검토</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
 <div id="reviewTop" class="rv" hidden><div class="legend" role="group" aria-label="표시 항목"><button type="button" data-key="site" aria-pressed="true"><i class="district" style="--c:#C8102E"></i>대상 대지</button><button type="button" data-key="dims" aria-pressed="true"><i class="" style="--c:#C8102E"></i>치수</button><button type="button" data-key="envelope" aria-pressed="true"><i class="" style="--c:#2E7D32"></i>1층 건축 가능 영역</button><button type="button" data-key="setback" aria-pressed="true"><i class="district" style="--c:#E07B00"></i>건축선</button><button type="button" data-key="around" aria-pressed="true"><i class="" style="--c:#8A8F98"></i>주변 필지</button><button type="button" data-key="buildings" aria-pressed="true"><i class="" style="--c:#DDE1E6"></i>주변 건물</button><span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div></div>
 <div id="review" class="rv" hidden><div class="heights"><div><button type="button" data-key="sun0" aria-pressed="true"><i style="--c:#1F5FBF"></i>일조 1</button><label><input type="number" id="h_0" min="0" step="0.1" value="10" aria-label="일조 1 건축물 높이(m)">m</label><small id="hn_0"></small></div><div><button type="button" data-key="sun1" aria-pressed="true"><i style="--c:#8E24AA"></i>일조 2</button><label><input type="number" id="h_1" min="0" step="0.1" value="17" aria-label="일조 2 건축물 높이(m)">m</label><small id="hn_1"></small></div><div><button type="button" data-key="sun2" aria-pressed="true"><i style="--c:#00838F"></i>일조 3</button><label><input type="number" id="h_2" min="0" step="0.1" value="20" aria-label="일조 3 건축물 높이(m)">m</label><small id="hn_2"></small></div><div><button type="button" data-key="sun3" aria-pressed="true"><i style="--c:#6D4C41"></i>일조 4</button><label><input type="number" id="h_3" min="0" step="0.1" value="25" aria-label="일조 4 건축물 높이(m)">m</label><small id="hn_3"></small></div><div><button type="button" data-key="sun4" aria-pressed="true"><i style="--c:#37474F"></i>일조 5</button><label><input type="number" id="h_4" min="0" step="0.1" value="30" aria-label="일조 5 건축물 높이(m)">m</label><small id="hn_4"></small></div></div>
 </div>
 <div id="zoning" hidden></div>
-<div id="notice" hidden></div>
+<div id="notice" hidden><h2>검토 결과</h2><div id="summary"></div><h2>지역지구등 지정여부</h2><div id="noticeBody"></div></div>
 <div id="images" hidden><section class="slot" id="placeSlot" tabindex="0"><h2>위치도</h2><p id="placeHelp"></p><img alt="넣은 위치도" hidden><img id="placeRemote" alt="브이월드 지도" hidden></section>
 <section class="slot" id="eumSlot" tabindex="0"><h2>토지이음 확인도면</h2><p>토지이음에서 '도면 크게 보기'를 열고 Win+Shift+S로 캡처한 뒤, 이 칸을 누르고 Ctrl+V로 붙여넣으세요.</p><a id="eumLink" target="_blank" rel="noopener" hidden>이 필지의 토지이음 페이지 열기</a><img alt="넣은 확인도면" hidden></section></div><p id="hint"></p></main>
-<aside><h2>내려받기</h2><div id="out"><button id="ppt" class="main" disabled>PPT 저장</button><button id="dxf" disabled>DXF 저장</button></div><h2>검토 결과</h2><div id="summary"><p style="color:var(--sub)">분석하면 여기에 규모가 나옵니다.</p></div><h2>주의</h2><ul id="cautions"></ul></aside>
+<aside><h2>내려받기</h2><div id="out"><button id="ppt" class="main" disabled>PPT 저장</button><button id="dxf" disabled>DXF 저장</button></div><h2>주의</h2><ul id="cautions"></ul></aside>
 <script>/**
  * JSTS. See https://github.com/bjornharrtell/jsts
  * https://github.com/bjornharrtell/jsts/blob/master/LICENSE_EDLv1.txt
@@ -987,7 +989,7 @@ function draw() {
   document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
   $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("notice").hidden = tab !== "notice"; $("sheet").hidden = ["images", "zoning", "notice"].includes(tab);
   if (!data) return;
-  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", notice: "토지이음 확인서 형식으로 정리한 참고 자료입니다. 발급받은 확인서와 대조하세요.", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
+  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", notice: "규모는 이론상 최대값이고, 지정여부 표는 참고 자료입니다. 발급받은 확인서와 대조하세요.", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
   if (tab === "map") {
     const f = Core.box(view), m = { around: data.all.filter(p => !data.chosen.has(p.pnu)), parcels: data.all.filter(p => data.chosen.has(p.pnu)), buildings: data.buildings };
     $("sheet").innerHTML = svg([...Draw.ground(m, f), ...(model ? Draw.outline("SITE", model.site) : [])], view, data.all.filter(p => p.jimok !== "도" && p.geom.intersects(f)));
@@ -1004,9 +1006,9 @@ function draw() {
 }
 const eumLinks = m => demo ? "" : m.parcels.map(p => `<a target="_blank" rel="noopener" href="https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?mode=search&isNoScr=script&pnu=${encodeURIComponent(p.pnu)}">${esc(p.jibun)} 토지이음에서 대조</a>`).join(" · ");
 function noticeView() {
-  if (!model) { $("notice").innerHTML = ""; return; }
+  if (!model) { $("noticeBody").innerHTML = ""; return; }
   const n = Zoning.notice(model), cell = list => list.map(esc).join(" , ") || "확인된 내용 없음";
-  $("notice").innerHTML = n.tables.map(t => `<h2>${esc(t.jibun)}</h2><table><colgroup><col style="width:17%"><col style="width:20%"><col></colgroup><tbody>
+  $("noticeBody").innerHTML = n.tables.map(t => `<h3>${esc(t.jibun)}</h3><table><colgroup><col style="width:17%"><col style="width:20%"><col></colgroup><tbody>
   <tr><th rowspan="2" scope="rowgroup">지역지구등 지정여부</th><th scope="row">${Zoning.NOTICE_HEADS[0]}</th><td>${cell(t.rows[0])}</td></tr>
   <tr><th scope="row">${Zoning.NOTICE_HEADS[1]}</th><td>${cell(t.rows[1])}</td></tr>
   <tr><th colspan="2" scope="row">${Zoning.NOTICE_HEADS[2]}</th><td>${cell(t.rows[2])}</td></tr></tbody></table>`).join("") +
@@ -1033,8 +1035,8 @@ async function loadUses() {
 function summary() {
   const f = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }), m = model, A = m.site.getArea(), sum = a => a.reduce((t, v) => t + v.area, 0);
   const row = (k, ...v) => `<tr><th scope="row">${k}</th>${v.map(x => `<td>${x}</td>`).join("")}</tr>`, both = g => [m.base, m.full].map(g);
-  $("summary").innerHTML = `<dl><div><dt>대지</dt><dd>${esc(m.parcels.map(p => p.jibun).join(", "))}</dd></div><div><dt>대지면적</dt><dd>${f(A)}㎡</dd></div><div><dt>지역·지구</dt><dd>${esc(m.zoneNames.join(", ") || "확인 못함")}</dd></div><div><dt>접한 도로</dt><dd>${[...new Set(m.fronts.map(x => Math.round(x.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "없음"}</dd></div></dl>
-  <table><thead><tr><th scope="col">규모 검토</th><th scope="col">${m.rules.far}%</th><th scope="col">완화 ${m.rules.far2}%</th></tr></thead><tbody>${row("지상 연면적", ...both(x => f(sum(x)) + "㎡"))}${row("층수", ...both(x => x.length ? x.length + "층" : "불가"))}${row("높이", ...both(x => x.length ? f(x.at(-1).top) + "m" : "-"))}${row("주차", ...both(x => Core.parking(sum(x), m.rules.parking) + "대"))}${row("조경", ...both(x => f(Seoul.landscape(A, sum(x))) + "㎡"))}</tbody></table>${m.notes.length ? `<ul>${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
+  $("summary").innerHTML = `<div class="result"><dl><div><dt>대지</dt><dd>${esc(m.parcels.map(p => p.jibun).join(", "))}</dd></div><div><dt>대지면적</dt><dd>${f(A)}㎡</dd></div><div><dt>지역·지구</dt><dd>${esc(m.zoneNames.join(", ") || "확인 못함")}</dd></div><div><dt>접한 도로</dt><dd>${[...new Set(m.fronts.map(x => Math.round(x.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "없음"}</dd></div></dl>
+  <table><thead><tr><th scope="col">규모 검토</th><th scope="col">${m.rules.far}%</th><th scope="col">완화 ${m.rules.far2}%</th></tr></thead><tbody>${row("지상 연면적", ...both(x => f(sum(x)) + "㎡"))}${row("층수", ...both(x => x.length ? x.length + "층" : "불가"))}${row("높이", ...both(x => x.length ? f(x.at(-1).top) + "m" : "-"))}${row("주차", ...both(x => Core.parking(sum(x), m.rules.parking) + "대"))}${row("조경", ...both(x => f(Seoul.landscape(A, sum(x))) + "㎡"))}</tbody></table></div>${m.notes.length ? `<ul>${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
 }
 function lawInfo() {
   const d = Seoul.db, z = model?.picked?.names || [];
