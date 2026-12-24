@@ -12,7 +12,10 @@ input[type=checkbox]{display:inline;width:auto;margin:0 6px 0 0}
 button{font:inherit;padding:9px 14px;border:1px solid #aeb5be;border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}
 button:hover:not(:disabled){background:#f3f5f7}button:disabled{color:#949ba4;border-color:var(--line);cursor:default}
 .main{width:100%;background:var(--site);border-color:var(--site);color:#fff;font-weight:700}.main:hover:not(:disabled){background:#a90d26}.main:disabled{background:#e6e8eb}
-.plain{width:100%;margin-top:8px}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.plain{width:100%;margin-top:8px}
+.row{display:flex;gap:6px;margin:4px 0 8px}.row input{margin:0;min-width:0}.row button{flex:0 0 38px;padding:0;font-size:20px;line-height:1}#extra+label{margin:4px 0 0}
+.combo{position:relative;margin:4px 0 12px}.combo input{margin:0}.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;max-height:280px;overflow:auto;margin:2px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #aeb5be;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.combo li{padding:6px 10px;cursor:pointer}.combo li:hover,.combo li[aria-selected=true]{background:#e8eef9}.combo li.none{color:var(--sub);cursor:default}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 #rules{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
 small{display:block;color:var(--sub);font-size:12px;margin:-4px 0 12px}
@@ -44,8 +47,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 @media(max-width:1000px){.heights{grid-template-columns:repeat(2,1fr)}body{display:block;height:auto}aside,aside:first-child,aside:last-child{border:0}#sheet{height:70vh}#images{grid-template-columns:1fr}}
 </style></head><body>
 <aside><h1>대지분석</h1>
-<form id="form"><label>지번 (여러 필지는 쉼표로 구분)<input id="addr" required placeholder="서울특별시 강남구 도곡동 544-5"></label>
-<label>용도<input id="use" value="근린생활시설"></label><button class="main" id="go">분석하기</button><button type="button" class="plain" id="demo">가상 대지로 미리보기</button>
+<form id="form"><label for="addr">지번 (여러 필지는 + 버튼으로 추가)</label><div class="row"><input id="addr" required placeholder="서울특별시 강남구 도곡동 544-5"><button type="button" id="addLot" aria-label="필지 입력칸 추가">+</button></div><div id="extra"></div>
+<label for="use">계획용도</label><div class="combo"><input id="use" value="근린생활시설" placeholder="용도 또는 초성 (예: ㄱㄹ)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="useList" aria-autocomplete="list"><ul id="useList" role="listbox" hidden></ul></div><button class="main" id="go">분석하기</button><button type="button" class="plain" id="demo">가상 대지로 미리보기</button>
 <details id="setup" open><summary>브이월드 연결</summary><label>인증키<input id="key" type="password" autocomplete="off"></label><label>인증키에 등록한 서비스 주소<input id="domain" placeholder="등록하지 않았으면 비워 두세요"></label>
 <label><input type="checkbox" id="remember">이 브라우저에 입력값과 인증키 저장</label><small>인증키는 브이월드 조회에만 쓰입니다. 여럿이 쓰는 PC에서는 저장하지 마세요.</small></details></form>
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
@@ -422,6 +425,22 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
     100
    ],
    [
+    "방송",
+    100
+   ],
+   [
+    "교육연구",
+    200
+   ],
+   [
+    "노유자",
+    200
+   ],
+   [
+    "발전",
+    233
+   ],
+   [
     "수련",
     233
    ],
@@ -752,6 +771,50 @@ const Zoning = (() => {
   return { notice, NOTICE_HEADS, SITE, SOURCES, color, feature, relations, map, legend, rows };
 })();
 
+// 계획용도 목록(건축법 시행령 별표1의 용도 분류)과 일부 글자·초성 검색.
+const Uses = (() => {
+  const LIST = ["단독주택", "다중주택", "다가구주택", "공관", "공동주택", "아파트", "연립주택", "다세대주택", "기숙사", "제1종 근린생활시설", "제2종 근린생활시설", "근린생활시설",
+    "문화 및 집회시설", "종교시설", "판매시설", "운수시설", "의료시설", "교육연구시설", "노유자시설", "수련시설", "운동시설", "업무시설", "오피스텔", "숙박시설", "위락시설", "공장", "창고시설",
+    "위험물 저장 및 처리시설", "자동차 관련 시설", "동물 및 식물 관련 시설", "자원순환 관련 시설", "교정시설", "국방·군사시설", "방송통신시설", "발전시설", "묘지 관련 시설", "관광 휴게시설", "장례시설", "야영장 시설"];
+  const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", PAIR = { ㄳ: "ㄱㅅ", ㄵ: "ㄴㅈ", ㄶ: "ㄴㅎ", ㄺ: "ㄹㄱ", ㄻ: "ㄹㅁ", ㄼ: "ㄹㅂ", ㄽ: "ㄹㅅ", ㄾ: "ㄹㅌ", ㄿ: "ㄹㅍ", ㅀ: "ㄹㅎ", ㅄ: "ㅂㅅ" };
+  const code = c => c.charCodeAt(0) - 0xac00, syllable = c => code(c) >= 0 && code(c) < 11172;
+  // 초성만 친 글자, 받침을 아직 치지 않은 글자도 맞는 것으로 본다.
+  const same = (q, c) => q === c || (syllable(c) && (q === CHO[Math.floor(code(c) / 588)] || (syllable(q) && code(q) % 28 === 0 && Math.floor(code(q) / 28) === Math.floor(code(c) / 28))));
+  const clean = s => s.replace(/[\s·]/g, "");
+  function search(text) {
+    const q = [...clean(text).replace(/[ㄳㄵㄶㄺ-ㄿㅀㅄ]/g, c => PAIR[c] || c)];
+    return q.length ? LIST.filter(name => { const n = [...clean(name)]; return n.some((_, i) => q.every((c, j) => n[i + j] && same(c, n[i + j]))); }) : LIST;
+  }
+  return { LIST, search };
+})();
+
+// 입력칸을 누르면 전체 목록, 글자를 치면 맞는 용도만 보여 준다.
+function useBox(input, list) {
+  let at = -1, items = [];
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
+  function show(query) {
+    items = Uses.search(query); at = query ? 0 : items.indexOf(input.value);
+    list.innerHTML = items.map((n, i) => `<li role="option" id="use_${i}">${n}</li>`).join("") || '<li class="none">맞는 용도가 없습니다</li>';
+    list.hidden = false; input.setAttribute("aria-expanded", "true"); mark();
+  }
+  function mark() {
+    [...list.children].forEach((li, i) => li.setAttribute("aria-selected", i === at));
+    if (items[at]) { input.setAttribute("aria-activedescendant", `use_${at}`); list.children[at].scrollIntoView({ block: "nearest" }); }
+  }
+  function choose(name) { input.value = name; close(); input.dispatchEvent(new Event("change", { bubbles: true })); }
+  input.addEventListener("focus", () => { input.select(); show(""); });
+  input.addEventListener("click", () => { if (list.hidden) show(""); });
+  input.addEventListener("input", () => show(input.value));
+  input.addEventListener("blur", close);
+  list.addEventListener("mousedown", e => { e.preventDefault(); const li = e.target.closest("[role=option]"); if (li) choose(li.textContent); });
+  input.addEventListener("keydown", e => {
+    if (e.isComposing) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (list.hidden) return show(""); at = (at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; mark(); }
+    else if (e.key === "Enter" && !list.hidden && items[at]) { e.preventDefault(); choose(items[at]); }
+    else if (e.key === "Escape") close();
+  });
+}
+
 // A3 가로 PPT. 도면은 편집할 수 있는 도형으로, 표준 축척에 맞춰 그린다. 길이 단위는 mm.
 const Deck = (() => {
   const SCALES = [100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 3000, 5000];
@@ -801,7 +864,7 @@ const Deck = (() => {
     const { site, rules: r, env, base, full, frame, images } = m, A = site.getArea(), fb = Core.bounds(frame), sum = f => f.reduce((a, v) => a + v.area, 0);
     const g = Draw.ground(m, frame), border = Draw.outline("SITE", site);
     let s = slide("설계개요");
-    table(s, 15, 36, [55, 335], [["항목", "내용"], ["대지위치", info.title], ["지번", m.parcels.map(p => p.jibun).join(", ")], ["용도", info.use], ["대지면적", `${nf(A)}㎡ (도면상 면적, 토지대장과 대조 필요)`],
+    table(s, 15, 36, [55, 335], [["항목", "내용"], ["대지위치", info.title], ["지번", m.parcels.map(p => p.jibun).join(", ")], ["계획용도", info.use], ["대지면적", `${nf(A)}㎡ (도면상 면적, 토지대장과 대조 필요)`],
       ["용도지역·지구", m.zoneNames.join(", ") || "확인하지 못함"], ["접한 도로 폭", [...new Set(m.fronts.map(f => Math.round(f.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "지적도에서 찾지 못함"],
       ["개별공시지가", m.parcels.filter(p => p.price).map(p => `${p.jibun}: ${nf(p.price, 0)}원/㎡`).join(" / ") || "자료 없음"], ["건축면적 한도", `${nf(A * r.bcr / 100)}㎡ (건폐율 ${r.bcr}%)`]], 14, 11);
     const two = f => [f(base, r.far), f(full, r.far2)];
@@ -967,14 +1030,25 @@ function say(text, kind = "") { $("status").textContent = text; $("status").clas
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const radius = () => Math.min(200, Math.max(30, parseFloat($("radius").value) || 80));
 
+const lotInputs = () => [$("addr"), ...document.querySelectorAll("#extra input")];
+const addrText = () => lotInputs().map(i => i.value.trim()).filter(Boolean).join(", ");
+function addLot(value = "") {
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = '<input placeholder="예: 544-6" aria-label="추가 필지 지번"><button type="button" aria-label="이 입력칸 빼기">−</button>';
+  row.querySelector("input").value = value;
+  row.querySelector("button").addEventListener("click", () => { row.remove(); save(); });
+  $("extra").append(row); return row.querySelector("input");
+}
+// 저장해 둔 "A, B" 형태의 지번은 입력칸마다 나눠 넣는다.
+function setAddr(text) { const [first = "", ...rest] = text.split(",").map(s => s.trim()).filter(Boolean); $("addr").value = first; $("extra").innerHTML = ""; rest.forEach(addLot); }
 function save() {
   try {
     if (!$("remember").checked) return localStorage.removeItem(KEY);
-    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: $("addr").value, use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
+    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: addrText(), use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
   } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; s.heights?.forEach((v, i) => $(`h_${i}`).value = v); } catch { /* 저장된 값 없음 */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) k === "addr" ? setAddr(s[k]) : $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; s.heights?.forEach((v, i) => $(`h_${i}`).value = v); } catch { /* 저장된 값 없음 */ }
 }
 
 function svg(shapes, b, pick) {
@@ -1046,7 +1120,7 @@ function lawInfo() {
 function update() {
   if (!data) return;
   try {
-    const address = demo ? "" : $("addr").value.trim(), seoul = demo || /^서울/.test(address) || [...data.chosen][0]?.startsWith("11");
+    const address = demo ? "" : addrText(), seoul = demo || /^서울/.test(address) || [...data.chosen][0]?.startsWith("11");
     model = analyse(data, rules(), radius(), { auto: $("auto").checked, address: seoul ? address : null, use: info().use });
     model.useError = data.useError;
     if (!seoul) model.notes.push("서울 밖의 대지라 조례 값을 자동으로 넣지 않았습니다. 검토 기준을 직접 입력하세요.");
@@ -1062,7 +1136,7 @@ async function run(ev) {
   const key = $("key").value.trim(); if (!key) { $("setup").open = true; $("key").focus(); return say("브이월드 인증키를 먼저 넣어주세요.", "bad"); }
   save(); $("go").disabled = true;
   try {
-    rules(); const list = expand($("addr").value), api = Vworld.client(key, $("domain").value.trim());
+    rules(); const list = expand(addrText()), api = Vworld.client(key, $("domain").value.trim());
     say("필지와 지역·지구 자료를 받는 중입니다."); show(await collect(api, list, radius()), false); loadUses();
     try { const p = await api.geocode(list[0], "EPSG:4326"); await placeMap(api.mapUrl(p, 17, "GRAPHIC")); } catch (e) { $("placeHelp").textContent = "지도 이미지를 받지 못했습니다. 지도를 캡처해 붙여넣으세요."; }
   } catch (e) { say(e.message, "bad"); } finally { $("go").disabled = false; }
@@ -1085,7 +1159,7 @@ for (const k of ["place", "eum"]) {
   el.addEventListener("paste", e => { e.preventDefault(); put(k, [...e.clipboardData.files][0]); });
   el.addEventListener("dragover", e => e.preventDefault()); el.addEventListener("drop", e => { e.preventDefault(); put(k, e.dataTransfer.files[0]); });
 }
-const info = () => { const d = new Date(); return { title: demo ? "가상 대지" : $("addr").value.trim(), use: $("use").value.trim() || "근린생활시설", demo, date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; };
+const info = () => { const d = new Date(); return { title: demo ? "가상 대지" : addrText(), use: $("use").value.trim() || "근린생활시설", demo, date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; };
 const fileName = ext => `대지분석_${info().title.replace(/[\\/:*?"<>|]/g, "_")}.${ext}`;
 const dxfShapes = m => [...Draw.ground(m, m.frame), ...Draw.zoneLines(m, m.frame), ...Draw.review({ ...m, heights: heights() }), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site)];
 function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
@@ -1117,6 +1191,8 @@ document.querySelectorAll(".rv").forEach(el => el.addEventListener("click", e =>
   draw();
 }));
 $("review").addEventListener("input", () => { draw(); save(); });
+$("addLot").addEventListener("click", () => addLot().focus());
+useBox($("use"), $("useList"));
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
 load(); lawInfo(); draw(); Seoul.ready.then(() => { lawInfo(); update(); });
