@@ -44,6 +44,7 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.levels label{margin:0}.levels input{padding:4px 6px}#terrain small{margin:6px 0 0}
 #sheet.split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr)}#sheet.split>div{min-width:0;min-height:0;height:100%}
 .cut{border-left:1px solid var(--line);cursor:crosshair;touch-action:none}.cut:focus-visible{outline-offset:-2px}
+#dxfParts{margin:0;padding:6px 10px 8px;border:1px solid var(--line);border-radius:4px}#dxfParts legend{font-size:12px;color:var(--sub);padding:0 4px}#dxfParts label{margin:4px 0 0;color:var(--ink)}
 .uses th,.uses td{text-align:left;padding:6px 8px}.src{color:var(--sub);font-size:12px}
 dl{margin:0 0 18px}dl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);flex:0 0 64px}dd{margin:0;font-weight:700}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}tbody th{font-weight:400;color:var(--sub)}
@@ -69,7 +70,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <div id="notice" hidden><h2>검토 결과</h2><div id="summary"></div><h2>지역지구등 지정여부</h2><div id="noticeBody"></div></div>
 <div id="images" hidden><section class="slot" id="placeSlot" tabindex="0"><h2>위치도</h2><p id="placeHelp"></p><img alt="넣은 위치도" hidden><img id="placeRemote" alt="브이월드 지도" hidden></section>
 <section class="slot" id="eumSlot" tabindex="0"><h2>토지이음 확인도면</h2><p>토지이음에서 '도면 크게 보기'를 열고 Win+Shift+S로 캡처한 뒤, 이 칸을 누르고 Ctrl+V로 붙여넣으세요.</p><a id="eumLink" target="_blank" rel="noopener" hidden>이 필지의 토지이음 페이지 열기</a><img alt="넣은 확인도면" hidden></section></div><p id="hint"></p></main>
-<aside><h2>내려받기</h2><div id="out"><button id="ppt" class="main" disabled>PPT 저장</button><button id="dxf" disabled>DXF 저장</button></div><h2>주의</h2><ul id="cautions"></ul></aside>
+<aside><h2>내려받기</h2><div id="out"><button id="ppt" class="main" disabled>PPT 저장</button><button id="dxf" disabled>DXF 저장</button><fieldset id="dxfParts"><legend>DXF에 담을 도면</legend>
+<label><input type="checkbox" value="cada" checked>지적도</label><label><input type="checkbox" value="zoning" checked>토지이용계획</label><label><input type="checkbox" value="review" checked>건축선·일조</label><label><input type="checkbox" value="cut">단면선 A-A'</label></fieldset></div><h2>주의</h2><ul id="cautions"></ul></aside>
 <script>/**
  * JSTS. See https://github.com/bjornharrtell/jsts
  * https://github.com/bjornharrtell/jsts/blob/master/LICENSE_EDLv1.txt
@@ -1245,11 +1247,11 @@ function setAddr(text) { const [first = "", ...rest] = text.split(",").map(s => 
 function save() {
   try {
     if (!$("remember").checked) return localStorage.removeItem(KEY);
-    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: addrText(), use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
+    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: addrText(), use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, dxf: dxfParts(), heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
   } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) k === "addr" ? setAddr(s[k]) : $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; s.heights?.forEach((v, i) => $(`h_${i}`).value = v); } catch { /* 저장된 값 없음 */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) k === "addr" ? setAddr(s[k]) : $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; if (s.dxf) dxfBoxes().forEach(i => i.checked = s.dxf.includes(i.value)); s.heights?.forEach((v, i) => $(`h_${i}`).value = v); } catch { /* 저장된 값 없음 */ }
 }
 
 function svg(shapes, b, pick, unit) {
@@ -1395,13 +1397,22 @@ for (const k of ["place", "eum"]) {
 }
 const info = () => { const d = new Date(); return { title: demo ? "가상 대지" : addrText(), use: $("use").value.trim() || "근린생활시설", demo, date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; };
 const fileName = ext => `대지분석_${info().title.replace(/[\\/:*?"<>|]/g, "_")}.${ext}`;
-const dxfShapes = m => [...Draw.ground(m, m.frame), ...Draw.zoneLines(m, m.frame), ...Draw.review({ ...m, heights: heights() }), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site), ...Draw.cutLine(sectionModel(m, "ns"), "ns")];
+const dxfBoxes = () => [...document.querySelectorAll("#dxfParts input")];
+const dxfParts = () => dxfBoxes().filter(i => i.checked).map(i => i.value);
+// 고른 도면만 담는다. 각 도면은 CAD 레이어가 나뉘어 있다.
+const dxfShapes = (m, parts = dxfParts()) => {
+  const on = k => parts.includes(k);
+  return [...(on("cada") ? [...Draw.ground(m, m.frame), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site)] : []),
+    ...(on("zoning") ? Draw.zoneLines(m, m.frame) : []),
+    ...(on("review") ? [...Draw.review({ ...m, heights: heights() }), ...(on("cada") ? [] : Draw.outline("SITE", m.site))] : []),
+    ...(on("cut") ? Draw.cutLine(sectionModel(m, sectionDir), sectionDir) : [])];
+};
 function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { say(`파일을 만들지 못했습니다. ${e.message}`, "bad"); } finally { btn.disabled = !model; } }
 
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
-$("dxf").addEventListener("click", e => busy(e.target, async () => { download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
+$("dxf").addEventListener("click", e => busy(e.target, async () => { if (!dxfParts().length) return say("DXF에 담을 도면을 하나 이상 고르세요.", "bad"); download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
 $("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, images, hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew") }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); if (!demo) syncLot(id, data.chosen.has(id)); update(); slots(); loadUses(); };
@@ -1426,6 +1437,7 @@ document.querySelectorAll(".rv").forEach(el => el.addEventListener("click", e =>
 }));
 $("review").addEventListener("input", () => { draw(); save(); });
 $("form").addEventListener("input", e => { if (e.target.dataset.pnu) e.target.dataset.pnu = ""; });
+$("dxfParts").addEventListener("change", save);
 $("addLot").addEventListener("click", () => addLot().focus());
 useBox($("use"), $("useList"));
 $("terrain").addEventListener("input", () => { terrainGrid = null; levelSource = Object.values(levels()).some(Number.isFinite) ? "input" : ""; draw(); });
