@@ -26,7 +26,9 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 #images{flex:1;min-height:0;overflow:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .slot{background:var(--paper);border:1px dashed #949ba4;padding:14px;min-height:240px;cursor:pointer}.slot.has{border-style:solid}.slot img{max-width:100%;display:block;margin-top:10px}.slot p{margin:0 0 6px;color:var(--sub)}
 #zoning{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:12px}.zmap{height:62vh}.zmap svg{width:100%;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;font-size:13px}.legend i{display:inline-block;width:18px;height:12px;margin-right:6px;background:var(--c);border:1px solid #8a8f98}.legend i.district{background:none;border:2px dashed var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;font-size:13px}.legend button{font-size:13px;padding:4px 10px}.legend span{display:flex;gap:6px;margin-left:auto}
+.legend [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}.legend [aria-pressed=false] i{opacity:.25}
+.legend i{display:inline-block;width:18px;height:12px;margin-right:6px;background:var(--c);border:1px solid #8a8f98}.legend i.district{background:none;border:2px dashed var(--c)}
 .uses th,.uses td{text-align:left;padding:6px 8px}.src{color:var(--sub);font-size:12px}
 dl{margin:0 0 18px}dl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);flex:0 0 64px}dd{margin:0;font-weight:700}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}tbody th{font-weight:400;color:var(--sub)}
@@ -689,8 +691,8 @@ const Zoning = (() => {
     return [...out.values()].map(r => ({ ...r, rel: r.area > A * .98 ? "포함" : r.area > 1 ? "저촉" : "접함" })).sort((a, b) => b.area - a.area);
   }
   const visible = (zones, frame) => zones.map(z => ({ z, g: z.geom.intersection(frame) })).filter(v => v.g.getArea() > 1).sort((a, b) => b.g.getArea() - a.g.getArea());
-  function map(m, frame) {
-    const v = visible(m.zones, frame), out = [], lots = [...m.around, ...m.parcels];
+  function map(m, frame, off = new Set()) {
+    const v = visible(m.zones, frame).filter(x => !off.has(x.z.name)), out = [], lots = [...m.around, ...m.parcels];
     for (const cls of ["zone", "facility"]) for (const { z, g } of v.filter(x => x.z.cls === cls)) out.push(...Draw.outline(cls === "zone" ? "ZONE" : "FACIL", g, color(z)));
     for (const p of lots) out.push(...Draw.outline("CADA", p.geom.intersection(frame)));
     for (const g of m.buildings) out.push(...Draw.outline("BLDG", g.intersection(frame)));
@@ -708,7 +710,8 @@ const Zoning = (() => {
     const official = m.parcels.flatMap(p => (m.uses?.[p.pnu] || []).map(u => [p.jibun, u.name, u.rel]));
     return { official: official.length > 0, list: official.length ? official : m.relations.map(r => ["대지 전체", r.name + (r.label ? ` ${r.label}` : ""), r.rel]) };
   }
-  return { SOURCES, color, feature, relations, map, legend, rows };
+  const SITE = "대상 대지";
+  return { SITE, SOURCES, color, feature, relations, map, legend, rows };
 })();
 
 // A3 가로 PPT. 도면은 편집할 수 있는 도형으로, 표준 축척에 맞춰 그린다. 길이 단위는 mm.
@@ -769,9 +772,9 @@ const Deck = (() => {
     rows(s, 15, 226, 390, 36, ["층별 면적은 건축할 수 있는 영역을 모두 쓴 이론상 최대값입니다. 코어, 주차, 조경을 배치하면 줄어듭니다.", `주차는 지상 연면적을 ${r.parking}㎡당 1대로 계산했습니다. 완화 용적률은 적용 대상인지 구청 확인이 필요합니다.`], 13, { color: GRAY });
     if (images.place) { s = slide("위치도"); image(s, images.place, 15, 34, 390, 232); text(s, 15, 270, 390, 7, "지도 자료: 브이월드 또는 직접 넣은 이미지", 12, { color: GRAY }); }
     s = slide("지적 현황도"); drawing(s, [...g, ...border], fb, 15, 34, 390, 232);
-    s = slide("토지이용계획도"); drawing(s, [...Zoning.map(m, frame), ...border], fb, 15, 34, images.eum ? 190 : 300, images.eum ? 200 : 232);
+    s = slide("토지이용계획도"); drawing(s, [...Zoning.map(m, frame, m.hidden), ...(m.hidden?.has(Zoning.SITE) ? [] : border)], fb, 15, 34, images.eum ? 190 : 300, images.eum ? 200 : 232);
     if (images.eum) { image(s, images.eum, 215, 34, 190, 170); text(s, 215, 206, 190, 8, "토지이음 확인도면 (참고용)", 13, { color: GRAY }); }
-    Zoning.legend(m, frame).slice(0, images.eum ? 8 : 22).forEach((l, i) => {
+    Zoning.legend(m, frame).filter(l => !m.hidden?.has(l.name)).slice(0, images.eum ? 8 : 22).forEach((l, i) => {
       const x = images.eum ? 215 + (i % 2) * 95 : 325, y = images.eum ? 218 + Math.floor(i / 2) * 9 : 38 + i * 9;
       s.addShape("rect", { x: IN(x), y: IN(y), w: IN(8), h: IN(5), ...(l.cls === "district" ? { line: { color: l.color, width: 1.5, dashType: "dash" } } : { fill: { color: l.color }, line: { color: "8A8F98", width: .5 } }) });
       text(s, x + 11, y, images.eum ? 82 : 72, 6, l.name, 10);
@@ -910,6 +913,7 @@ function demoData() { // 실제 땅이 아닌 가상 대지
 
 const $ = id => document.getElementById(id), KEY = "daeji.v1";
 const RULES = [["bcr", "건폐율 (%)", 50], ["far", "용적률 (%)", 250], ["far2", "완화 용적률 (%)", 300], ["parking", "주차 1대당 면적 (㎡)", 134], ["setback", "건축선 후퇴 (m)", 3], ["roadWidth", "후퇴 적용 도로 폭 (m)", 20], ["gap", "인접대지 이격 (m)", .5], ["first", "1층 층고 (m)", 4.5], ["floor", "기준층 층고 (m)", 4], ["minFloor", "최소 층 면적 (㎡)", 60]];
+const hidden = new Set(); // 끈 범례 이름
 let data = null, model = null, demo = false, tab = "map", images = {}, view = null;
 
 $("rules").innerHTML = RULES.map(([k, l, v]) => `<label>${l}<input type="number" id="r_${k}" value="${v}" min="0" step="any"></label>`).join("");
@@ -956,10 +960,12 @@ function draw() {
 function zoningView() {
   if (!model) { $("zoning").innerHTML = ""; return; }
   const f = Core.box(view), r = Zoning.rows(model), eum = !demo && model.parcels.map(p => `<a target="_blank" rel="noopener" href="https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?mode=search&isNoScr=script&pnu=${encodeURIComponent(p.pnu)}">${esc(p.jibun)} 토지이음에서 대조</a>`).join(" · ");
-  $("zoning").innerHTML = `<div class="zmap">${svg([...Zoning.map(model, f), ...Draw.outline("SITE", model.site)], view)}</div>
-  <ul class="legend">${Zoning.legend(model, f).map(l => `<li><i class="${l.cls}" style="--c:#${l.color}"></i>${esc(l.name)}</li>`).join("")}<li><i class="district" style="--c:#C8102E"></i>대상 대지</li></ul>
+  const items = [...Zoning.legend(model, f), { name: Zoning.SITE, cls: "district", color: "C8102E" }], top = $("zoning").scrollTop;
+  $("zoning").innerHTML = `<div class="zmap">${svg([...Zoning.map(model, f, hidden), ...(hidden.has(Zoning.SITE) ? [] : Draw.outline("SITE", model.site))], view)}</div>
+  <div class="legend" role="group" aria-label="범례">${items.map(l => `<button type="button" data-name="${esc(l.name)}" aria-pressed="${!hidden.has(l.name)}"><i class="${l.cls}" style="--c:#${l.color}"></i>${esc(l.name)}</button>`).join("")}<span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div>
   <table class="uses"><thead><tr><th>필지</th><th>지역·지구 등</th><th>저촉 여부</th></tr></thead><tbody>${r.list.map(x => `<tr>${x.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") || '<tr><td colspan="3">확인된 지정 내용이 없습니다.</td></tr>'}</tbody></table>
   <p class="src">${r.official ? "출처: 브이월드 토지이용계획 속성조회" : "출처: 브이월드 도형을 대지와 겹쳐 계산한 결과입니다. 다른 법령에 따른 지정 사항은 빠져 있을 수 있습니다."}${model.useError ? ` (속성조회 실패: ${esc(model.useError)})` : ""}</p><p>${eum || ""}</p>`;
+  $("zoning").scrollTop = top;
 }
 // 고른 필지의 토지이용계획 목록을 아직 안 받았으면 받는다.
 async function loadUses() {
@@ -992,7 +998,7 @@ function update() {
   catch (e) { model = null; $("summary").innerHTML = ""; say(e.message, "bad"); }
   $("dxf").disabled = $("ppt").disabled = !model; draw();
 }
-function show(d, isDemo) { data = d; demo = isDemo; model = null; images = {}; $("placeRemote").removeAttribute("src"); slots(); const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
+function show(d, isDemo) { hidden.clear(); data = d; demo = isDemo; model = null; images = {}; $("placeRemote").removeAttribute("src"); slots(); const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
 
 async function run(ev) {
   ev.preventDefault();
@@ -1031,11 +1037,20 @@ async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
-$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, images }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
+$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, images, hidden }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); update(); slots(); loadUses(); };
 $("sheet").addEventListener("click", e => { const p = e.target.closest(".lot"); if (p) toggle(p); });
 $("sheet").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".lot")) { e.preventDefault(); const id = e.target.dataset.pnu; toggle(e.target); document.querySelector(`.lot[data-pnu="${CSS.escape(id)}"]`)?.focus(); } });
+$("zoning").addEventListener("click", e => {
+  const b = e.target.closest(".legend button"); if (!b) return;
+  const { name, all } = b.dataset;
+  if (all === "on") hidden.clear();
+  else if (all === "off") document.querySelectorAll(".legend [data-name]").forEach(x => hidden.add(x.dataset.name));
+  else hidden.delete(name) || hidden.add(name);
+  zoningView();
+  [...document.querySelectorAll(".legend button")].find(x => x.dataset.name === name && x.dataset.all === all)?.focus();
+});
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
 load(); lawInfo(); draw(); Seoul.ready.then(() => { lawInfo(); update(); });
