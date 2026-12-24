@@ -1,0 +1,19 @@
+name: 서울시 검토기준 갱신
+on:
+  schedule:
+    - cron: "17 21 * * *" # 매일 06:17 (한국시간)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 update_seoul.py seoul.json
+      - run: |
+          git diff --quiet -- seoul.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "서울시 검토기준 갱신" seoul.json
+          git push

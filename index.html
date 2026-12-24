@@ -35,7 +35,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <label>용도<input id="use" value="근린생활시설"></label><button class="main" id="go">분석하기</button><button type="button" class="plain" id="demo">가상 대지로 미리보기</button>
 <details id="setup" open><summary>브이월드 연결</summary><label>인증키<input id="key" type="password" autocomplete="off"></label><label>인증키에 등록한 서비스 주소<input id="domain" placeholder="등록하지 않았으면 비워 두세요"></label>
 <label><input type="checkbox" id="remember">이 브라우저에 입력값과 인증키 저장</label><small>인증키는 브이월드 조회에만 쓰입니다. 여럿이 쓰는 PC에서는 저장하지 마세요.</small></details></form>
-<details open><summary>검토 기준</summary><small>서울시 제3종일반주거지역을 가정한 값입니다. 대지마다 조례로 확인하고 고치세요.</small><div id="rules"></div>
+<details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
 <nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
@@ -148,7 +148,310 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 		<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
 		</Relationships>`),this.slideLayouts.forEach(e=>{this.createChartMediaRels(e,i,o)}),this.slides.forEach(e=>{this.createChartMediaRels(e,i,o)}),this.createChartMediaRels(this.masterSlide,i,o),yield Promise.all(o).then(()=>c(this,void 0,void 0,function*(){return"STREAM"===s.outputType?yield i.generateAsync({type:"nodebuffer",compression:s.compression?"DEFLATE":"STORE"}):s.outputType?yield i.generateAsync({type:s.outputType}):yield i.generateAsync({type:"blob",compression:s.compression?"DEFLATE":"STORE"})}))}))});this.LAYOUTS={LAYOUT_4x3:{name:"screen4x3",width:9144e3,height:6858e3},LAYOUT_16x9:{name:"screen16x9",width:9144e3,height:5143500},LAYOUT_16x10:{name:"screen16x10",width:9144e3,height:5715e3},LAYOUT_WIDE:{name:"custom",width:12192e3,height:6858e3}},this._author="PptxGenJS",this._company="PptxGenJS",this._revision="1",this._subject="PptxGenJS Presentation",this._title="PptxGenJS Presentation",this._presLayout={name:this.LAYOUTS[o].name,_sizeW:this.LAYOUTS[o].width,_sizeH:this.LAYOUTS[o].height,width:this.LAYOUTS[o].width,height:this.LAYOUTS[o].height},this._rtlMode=!1,this._slideLayouts=[{_margin:y,_name:t,_presLayout:this._presLayout,_rels:[],_relsChart:[],_relsMedia:[],_slide:null,_slideNum:1e3,_slideNumberProps:null,_slideObjects:[]}],this._slides=[],this._sections=[],this._masterSlide={addChart:null,addImage:null,addMedia:null,addNotes:null,addShape:null,addTable:null,addText:null,_name:null,_presLayout:this._presLayout,_rId:null,_rels:[],_relsChart:[],_relsMedia:[],_slideId:null,_slideLayout:null,_slideNum:null,_slideNumberProps:null,_slideObjects:[]}}stream(e){return c(this,void 0,void 0,function*(){return yield this.exportPresentation({compression:null==e?void 0:e.compression,outputType:"STREAM"})})}write(r){return c(this,void 0,void 0,function*(){var e="object"==typeof r&&null!=r&&r.outputType?r.outputType:r||null,t=!("object"!=typeof r||null==r||!r.compression)&&r.compression;return yield this.exportPresentation({compression:t,outputType:e})})}writeFile(a){return c(this,void 0,void 0,function*(){var e="undefined"!=typeof process&&!(null==(e=process.versions)||!e.node)&&"node"===(null==(e=process.release)?void 0:e.name),{fileName:t="Presentation.pptx",compression:r=!1}=("string"==typeof a&&(console.warn("[WARNING] writeFile(string) is deprecated - pass { fileName } instead."),a={fileName:a}),a),t=t.toLowerCase().endsWith(".pptx")?t:t+".pptx",r=yield this.exportPresentation({compression:r,outputType:e?"nodebuffer":null});return e?(e=(yield import("node:fs")).promises,e=e.writeFile,yield e(t,r)):yield this.writeFileToBrowser(t,r),t})}addSection(e){e?e.title||console.warn("addSection requires a title"):console.warn("addSection requires an argument");var t={_type:"user",_slides:[],title:e.title};e.order?this.sections.splice(e.order,0,t):this._sections.push(t)}addSlide(t){let r="string"==typeof t?t:null!=t&&t.masterName?t.masterName:"",e={_name:this.LAYOUTS[o].name,_presLayout:this.presLayout,_rels:[],_relsChart:[],_relsMedia:[],_slideNum:this.slides.length+1};r&&(n=this.slideLayouts.filter(e=>e._name===r)[0])&&(e=n);var a,n=new he({addSlide:this.addNewSlide,getSlide:this.getSlide,presLayout:this.presLayout,setSlideNum:this.setSlideNumber,slideId:this.slides.length+256,slideRId:this.slides.length+2,slideNumber:this.slides.length+1,slideLayout:e});return this._slides.push(n),null!=t&&t.sectionTitle?(a=this.sections.filter(e=>e.title===t.sectionTitle)[0])?a._slides.push(n):console.warn(`addSlide: unable to find section with title: "${t.sectionTitle}"`):this.sections&&0<this.sections.length&&(null==t||!t.sectionTitle)&&("default"===(a=this._sections[this.sections.length-1])._type?a._slides.push(n):this._sections.push({title:"Default-"+(this.sections.filter(e=>"default"===e._type).length+1),_type:"default",_slides:[n]})),n}defineLayout(e){e?e.name?e.width?e.height?"number"!=typeof e.height?console.warn("defineLayout `height` should be a number (inches)"):"number"!=typeof e.width&&console.warn("defineLayout `width` should be a number (inches)"):console.warn("defineLayout requires `height`"):console.warn("defineLayout requires `width`"):console.warn("defineLayout requires `name`"):console.warn("defineLayout requires `{name, width, height}`"),this.LAYOUTS[e.name]={name:e.name,_sizeW:Math.round(Number(e.width)*F),_sizeH:Math.round(Number(e.height)*F),width:Math.round(Number(e.width)*F),height:Math.round(Number(e.height)*F)}}defineSlideMaster(e){e=JSON.parse(JSON.stringify(e));if(!e.title)throw new Error("defineSlideMaster() object argument requires a `title` value. (https://gitbrent.github.io/PptxGenJS/docs/masters.html)");var t,n,r={_margin:e.margin||y,_name:e.title,_presLayout:this.presLayout,_rels:[],_relsChart:[],_relsMedia:[],_slide:null,_slideNum:1e3+this.slideLayouts.length+1,_slideNumberProps:e.slideNumber||null,_slideObjects:[],background:e.background||null,bkgd:e.bkgd||null};n=r,(t=e).bkgd&&(n.bkgd=t.bkgd),t.objects&&Array.isArray(t.objects)&&0<t.objects.length&&t.objects.forEach((e,t)=>{var r=Object.keys(e)[0],a=n;x[r]&&"chart"===r?ce(a,e[r].type,e[r].data,e[r].opts):x[r]&&"image"===r?pe(a,e[r]):x[r]&&"line"===r?ue(a,b.LINE,e[r]):x[r]&&"rect"===r?ue(a,b.RECTANGLE,e[r]):x[r]&&"text"===r?fe(a,[{text:e[r].text}],e[r].options,!1):x[r]&&"placeholder"===r&&(e[r].options.placeholder=e[r].options.name,delete e[r].options.name,e[r].options._placeholderType=e[r].options.type,delete e[r].options.type,e[r].options._placeholderIdx=100+t,fe(a,[{text:e[r].text}],e[r].options,!0))}),t.slideNumber&&"object"==typeof t.slideNumber&&(n._slideNumberProps=t.slideNumber),this.slideLayouts.push(r),(e.background||e.bkgd)&&de(e.background,r),r._slideNumberProps&&!this.masterSlide._slideNumberProps&&(this.masterSlide._slideNumberProps=r._slideNumberProps)}tableToSlides(t,p={}){{var[u,f,t={},d]=[this,t,p,null!=p&&p.masterSlideName?this.slideLayouts.filter(e=>e._name===p.masterSlideName)[0]:null];let a=t||{},n=void(a.slideMargin=a.slideMargin||0===a.slideMargin?a.slideMargin:.5,a.w||u.presLayout.width),o=[],i=[],s=[],A=[],r=[],l=[.5,.5,.5,.5],c=0;if(!document.getElementById(f))throw new Error('tableToSlides: Table ID "'+f+'" does not exist!');null!=d&&d._margin?(Array.isArray(d._margin)?l=d._margin:isNaN(d._margin)||(l=[d._margin,d._margin,d._margin,d._margin]),a.slideMargin=l):null!=a&&a.slideMargin&&(Array.isArray(a.slideMargin)?l=a.slideMargin:isNaN(a.slideMargin)||(l=[a.slideMargin,a.slideMargin,a.slideMargin,a.slideMargin])),n=(a.w?M(a.w):u.presLayout.width)-M(l[1]+l[3]),a.verbose&&(console.log("[[VERBOSE MODE]]"),console.log("|-- `tableToSlides` ----------------------------------------------------|"),console.log("| tableProps.h .................................... = "+a.h),console.log("| tableProps.w .................................... = "+a.w),console.log("| pptx.presLayout.width ........................... = "+(u.presLayout.width/F).toFixed(1)),console.log("| pptx.presLayout.height .......................... = "+(u.presLayout.height/F).toFixed(1)),console.log("| emuSlideTabW .................................... = "+(n/F).toFixed(1)));let e=document.querySelectorAll(`#${f} tr:first-child th`);(e=0===e.length?document.querySelectorAll(`#${f} tr:first-child td`):e).forEach(e=>{var t=e;if(t.getAttribute("colspan"))for(let e=0;e<Number(t.getAttribute("colspan"));e++)r.push(Math.round(t.offsetWidth/Number(t.getAttribute("colspan"))));else r.push(t.offsetWidth)}),r.forEach(e=>{c+=e}),r.forEach((e,t)=>{e=Number((Number(n)*(e/c*100)/100/F).toFixed(2));let r=0;var a=document.querySelector(`#${f} thead tr:first-child th:nth-child(${t+1})`),a=(a&&(r=Number(a.getAttribute("data-pptx-min-width"))),document.querySelector(`#${f} thead tr:first-child th:nth-child(${t+1})`));a&&(r=Number(a.getAttribute("data-pptx-width"))),A.push(r>e?r:e)}),a.verbose&&console.log(`| arrColW ......................................... = [${A.join(", ")}]`),["thead","tbody","tfoot"].forEach(t=>{document.querySelectorAll(`#${f} ${t} tr`).forEach(e=>{let r=[];switch(Array.from(e.cells).forEach(a=>{var e=window.getComputedStyle(a).getPropertyValue("color").replace(/\s+/gi,"").replace("rgba(","").replace("rgb(","").replace(")","").split(",");let t=window.getComputedStyle(a).getPropertyValue("background-color").replace(/\s+/gi,"").replace("rgba(","").replace("rgb(","").replace(")","").split(","),n=("rgba(0, 0, 0, 0)"!==window.getComputedStyle(a).getPropertyValue("background-color")&&!window.getComputedStyle(a).getPropertyValue("transparent")||(t=["255","255","255"]),{align:null,bold:!!("bold"===window.getComputedStyle(a).getPropertyValue("font-weight")||500<=Number(window.getComputedStyle(a).getPropertyValue("font-weight"))),border:null,color:ie(Number(e[0]),Number(e[1]),Number(e[2])),fill:{color:ie(Number(t[0]),Number(t[1]),Number(t[2]))},fontFace:(window.getComputedStyle(a).getPropertyValue("font-family")||"").split(",")[0].replace(/"/g,"").replace("inherit","").replace("initial","")||null,fontSize:Number(window.getComputedStyle(a).getPropertyValue("font-size").replace(/[a-z]/gi,"")),margin:null,colspan:Number(a.getAttribute("colspan"))||null,rowspan:Number(a.getAttribute("rowspan"))||null,valign:null});["left","center","right","start","end"].includes(window.getComputedStyle(a).getPropertyValue("text-align"))&&(e=window.getComputedStyle(a).getPropertyValue("text-align").replace("start","left").replace("end","right"),n.align="center"===e?"center":"left"===e?"left":"right"===e?"right":null),["top","middle","bottom"].includes(window.getComputedStyle(a).getPropertyValue("vertical-align"))&&(e=window.getComputedStyle(a).getPropertyValue("vertical-align"),n.valign="top"===e?"top":"middle"===e?"middle":"bottom"===e?"bottom":null),window.getComputedStyle(a).getPropertyValue("padding-left")&&(n.margin=[0,0,0,0],["padding-top","padding-right","padding-bottom","padding-left"].forEach((e,t)=>{n.margin[t]=Math.round(Number(window.getComputedStyle(a).getPropertyValue(e).replace(/\D/gi,"")))})),(window.getComputedStyle(a).getPropertyValue("border-top-width")||window.getComputedStyle(a).getPropertyValue("border-right-width")||window.getComputedStyle(a).getPropertyValue("border-bottom-width")||window.getComputedStyle(a).getPropertyValue("border-left-width"))&&(n.border=[null,null,null,null],["top","right","bottom","left"].forEach((e,t)=>{var r=Math.round(Number(window.getComputedStyle(a).getPropertyValue("border-"+e+"-width").replace("px",""))),e=window.getComputedStyle(a).getPropertyValue("border-"+e+"-color").replace(/\s+/gi,"").replace("rgba(","").replace("rgb(","").replace(")","").split(","),e=ie(Number(e[0]),Number(e[1]),Number(e[2]));n.border[t]={pt:r,color:e}})),r.push({_type:I.tablecell,text:a.innerText,options:n})}),t){case"thead":o.push(r);break;case"tbody":i.push(r);break;case"tfoot":s.push(r);break;default:console.log("table parsing: unexpected table part: "+t)}})}),a._arrObjTabHeadRows=o||null,a.colW=A,Ae([...o,...i,...s],a,u.presLayout,d).forEach((e,t)=>{var r=u.addSlide({masterName:a.masterSlideName||null});0===t&&(a.y=a.y||l[0]),0<t&&(a.y=a.autoPageSlideStartY||a.newSlideStartY||l[0]),a.verbose&&console.log(`| opts.autoPageSlideStartY: ${a.autoPageSlideStartY} / arrInchMargins[0]: ${l[0]} => opts.y = `+a.y),r.addTable(e.rows,{x:a.x||l[3],y:a.y,w:Number(n)/F,colW:A,autoPage:!1}),a.addImage&&(a.addImage.options=a.addImage.options||{},a.addImage.image&&(a.addImage.image.path||a.addImage.image.data)?r.addImage({path:a.addImage.image.path,data:a.addImage.image.data,x:a.addImage.options.x,y:a.addImage.options.y,w:a.addImage.options.w,h:a.addImage.options.h}):console.warn("Warning: tableToSlides.addImage requires either `path` or `data`")),a.addShape&&r.addShape(a.addShape.shapeName,a.addShape.options||{}),a.addTable&&r.addTable(a.addTable.rows,a.addTable.options||{}),a.addText&&r.addText(a.addText.text,a.addText.options||{})})}}}return Fe})(JSZip);
 
-</script><script>// 필지 도형에서 접도, 건축선, 정북일조, 규모를 계산한다. 좌표는 EPSG:5186(m).
+</script><script>const SEOUL_DB = {
+ "region": "서울특별시",
+ "updated": "2026-12-24",
+ "sources": {
+  "plan": {
+   "name": "서울특별시 도시계획 조례",
+   "number": "10139",
+   "promulgated": "2026-07-13",
+   "effective": "2026-07-13",
+   "url": "https://www.law.go.kr/자치법규/서울특별시도시계획조례"
+  },
+  "arch": {
+   "name": "서울특별시 건축 조례",
+   "number": "10170",
+   "promulgated": "2026-10-01",
+   "effective": "2026-11-12",
+   "url": "https://www.law.go.kr/자치법규/서울특별시건축조례"
+  },
+  "park": {
+   "name": "서울특별시 주차장 설치 및 관리 조례",
+   "number": "10187",
+   "promulgated": "2026-10-01",
+   "effective": "2026-10-01",
+   "url": "https://www.law.go.kr/자치법규/서울특별시주차장설치및관리조례"
+  }
+ },
+ "zones": {
+  "제1종전용주거지역": {
+   "bcr": 50,
+   "far": 100,
+   "farCenter": 100,
+   "useTable": {
+    "title": "제1종전용주거지역 안에서 건축할 수 있는 건축물(제33조제1호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987511&flNm=%EC%A0%9C1%EC%A2%85%EC%A0%84%EC%9A%A9%EC%A3%BC%EA%B1%B0%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C1%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "제2종전용주거지역": {
+   "bcr": 40,
+   "far": 120,
+   "farCenter": 120,
+   "useTable": {
+    "title": "제2종전용주거지역 안에서 건축할 수 있는 건축물(제33조제2호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987515&flNm=%EC%A0%9C2%EC%A2%85%EC%A0%84%EC%9A%A9%EC%A3%BC%EA%B1%B0%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C2%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "제1종일반주거지역": {
+   "bcr": 60,
+   "far": 150,
+   "farCenter": 150,
+   "useTable": {
+    "title": "제1종일반주거지역 안에서 건축할 수 있는 건축물(제33조제3호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987519&flNm=%EC%A0%9C1%EC%A2%85%EC%9D%BC%EB%B0%98%EC%A3%BC%EA%B1%B0%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C3%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "제2종일반주거지역": {
+   "bcr": 60,
+   "far": 200,
+   "farCenter": 200,
+   "useTable": {
+    "title": "제2종일반주거지역 안에서 건축할 수 있는 건축물(제33조제4호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987523&flNm=%EC%A0%9C2%EC%A2%85%EC%9D%BC%EB%B0%98%EC%A3%BC%EA%B1%B0%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C4%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   },
+   "farRelaxed": 250
+  },
+  "제3종일반주거지역": {
+   "bcr": 50,
+   "far": 250,
+   "farCenter": 250,
+   "useTable": {
+    "title": "제3종일반주거지역 안에서 건축할 수 있는 건축물(제33조제5호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987531&flNm=%EC%A0%9C3%EC%A2%85%EC%9D%BC%EB%B0%98%EC%A3%BC%EA%B1%B0%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C5%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   },
+   "farRelaxed": 300
+  },
+  "준주거지역": {
+   "bcr": 60,
+   "far": 400,
+   "farCenter": 400,
+   "useTable": {
+    "title": "준주거지역 안에서 건축할 수 없는 건축물 (제33조제6호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987537&flNm=%EC%A4%80%EC%A3%BC%EA%B1%B0%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%97%86%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC+%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C6%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "중심상업지역": {
+   "bcr": 60,
+   "far": 1000,
+   "farCenter": 800,
+   "useTable": {
+    "title": "중심상업지역 안에서 건축할 수 없는 건축물(제33조제7호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987541&flNm=%EC%A4%91%EC%8B%AC%EC%83%81%EC%97%85%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%97%86%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C7%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "일반상업지역": {
+   "bcr": 60,
+   "far": 800,
+   "farCenter": 600,
+   "useTable": {
+    "title": "일반상업지역 안에서 건축할 수 없는 건축물(제33조제8호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987545&flNm=%EC%9D%BC%EB%B0%98%EC%83%81%EC%97%85%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%97%86%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C8%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "근린상업지역": {
+   "bcr": 60,
+   "far": 600,
+   "farCenter": 500,
+   "useTable": {
+    "title": "근린상업지역 안에서 건축할 수 없는 건축물(제33조제9호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987549&flNm=%EA%B7%BC%EB%A6%B0%EC%83%81%EC%97%85%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%97%86%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C9%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "유통상업지역": {
+   "bcr": 60,
+   "far": 600,
+   "farCenter": 500,
+   "useTable": {
+    "title": "유통상업지역 안에서 건축할 수 없는 건축물(제33조제10호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987553&flNm=%EC%9C%A0%ED%86%B5%EC%83%81%EC%97%85%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%97%86%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C10%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "전용공업지역": {
+   "bcr": 60,
+   "far": 200,
+   "farCenter": 200,
+   "useTable": null
+  },
+  "일반공업지역": {
+   "bcr": 60,
+   "far": 200,
+   "farCenter": 200,
+   "useTable": null
+  },
+  "준공업지역": {
+   "bcr": 60,
+   "far": 400,
+   "farCenter": 400,
+   "useTable": {
+    "title": "준공업지역 안에서 건축할 수 없는 건축물(제33조제11호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987557&flNm=%EC%A4%80%EA%B3%B5%EC%97%85%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%97%86%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C11%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "보전녹지지역": {
+   "bcr": 20,
+   "far": 50,
+   "farCenter": 50,
+   "useTable": {
+    "title": "보전녹지지역 안에서 건축할 수 있는 건축물(제33조제12호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987561&flNm=%EB%B3%B4%EC%A0%84%EB%85%B9%EC%A7%80%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C12%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "생산녹지지역": {
+   "bcr": 20,
+   "far": 50,
+   "farCenter": 50,
+   "useTable": {
+    "title": "생산녹지지역 안에서의 건축할 수 있는 건축물(제33조제13호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987565&flNm=%EC%83%9D%EC%82%B0%EB%85%B9%EC%A7%80%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C%EC%9D%98+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C13%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  },
+  "자연녹지지역": {
+   "bcr": 20,
+   "far": 50,
+   "farCenter": 50,
+   "useTable": {
+    "title": "자연녹지지역 안에서 건축할 수 있는 건축물(제33조제14호 관련)",
+    "url": "http://www.law.go.kr/flDownload.do?flSeq=166987569&flNm=%EC%9E%90%EC%97%B0%EB%85%B9%EC%A7%80%EC%A7%80%EC%97%AD+%EC%95%88%EC%97%90%EC%84%9C+%EA%B1%B4%EC%B6%95%ED%95%A0+%EC%88%98+%EC%9E%88%EB%8A%94+%EA%B1%B4%EC%B6%95%EB%AC%BC%28%EC%A0%9C33%EC%A1%B0%EC%A0%9C14%ED%98%B8+%EA%B4%80%EB%A0%A8%29"
+   }
+  }
+ },
+ "farRelaxedUntil": "2028-05-18",
+ "sunlight": {
+  "steps": [
+   [
+    10,
+    1.5
+   ],
+   [
+    17,
+    5.0
+   ]
+  ],
+  "aboveRatio": 0.5
+ },
+ "landscape": {
+  "minSite": 200,
+  "smallSite": 300,
+  "smallPercent": 5,
+  "byFloorArea": [
+   [
+    2000,
+    15
+   ],
+   [
+    1000,
+    10
+   ],
+   [
+    0,
+    5
+   ]
+  ]
+ },
+ "parking": {
+  "number": "10187",
+  "checked": "2026-12-24",
+  "source": "서울특별시 주차장 설치 및 관리 조례 별표2 (광진구청 안내 페이지로 확인)",
+  "url": "https://www.gwangjin.go.kr/portal/main/contents.do?menuNo=200638",
+  "perArea": [
+   [
+    "위락",
+    67
+   ],
+   [
+    "근린생활",
+    134
+   ],
+   [
+    "숙박",
+    134
+   ],
+   [
+    "업무",
+    100
+   ],
+   [
+    "문화",
+    100
+   ],
+   [
+    "집회",
+    100
+   ],
+   [
+    "종교",
+    100
+   ],
+   [
+    "판매",
+    100
+   ],
+   [
+    "운수",
+    100
+   ],
+   [
+    "의료",
+    100
+   ],
+   [
+    "운동",
+    100
+   ],
+   [
+    "장례",
+    100
+   ],
+   [
+    "수련",
+    233
+   ],
+   [
+    "공장",
+    233
+   ],
+   [
+    "창고",
+    267
+   ]
+  ],
+  "review": false
+ }
+}
+;
+// 서울시 검토기준 DB(db/seoul.json)를 대지의 용도지역과 용도에 맞춰 고른다.
+const Seoul = (() => {
+  let db = SEOUL_DB;
+  // 웹에 올린 경우 같은 곳의 seoul.json이 더 새로우면 그것을 쓴다.
+  const ready = typeof location !== "undefined" && /^https?:/.test(location.protocol)
+    ? fetch("seoul.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(d => { if (d?.zones && d.updated >= db.updated) db = d; }).catch(() => {}) : Promise.resolve();
+  // zoneAreas: [[용도지역 이름, 대지에 걸친 면적], ...]
+  function pick(zoneAreas, address, use) {
+    const hit = zoneAreas.map(([n, a]) => [Object.keys(db.zones).find(z => n.startsWith(z)), a]).filter(([z]) => z);
+    if (!hit.length) return null;
+    const total = hit.reduce((t, [, a]) => t + a, 0), mean = f => Math.round(hit.reduce((t, [z, a]) => t + f(db.zones[z]) * a, 0) / total * 100) / 100;
+    const center = /(종로구|서울[^ ]* 중구)/.test(address), far = v => center ? v.farCenter : v.far;
+    const names = hit.map(h => h[0]), values = { bcr: mean(v => v.bcr), far: mean(far), far2: mean(v => v.farRelaxed || far(v)) }, notes = [];
+    if (hit.length > 1) notes.push(`용도지역이 ${names.join(", ")}에 걸쳐 있어 건폐율과 용적률을 면적 비율로 평균했습니다. 작은 쪽이 330㎡를 넘으면 구역별로 따로 적용해야 합니다.`);
+    if (center && names.some(z => db.zones[z].far !== db.zones[z].farCenter)) notes.push("종로구·중구는 서울도심 용적률(낮은 값)을 적용했습니다. 대지가 서울도심 밖이면 값을 고치세요.");
+    if (values.far2 > values.far) notes.push(`완화 용적률은 ${db.farRelaxedUntil}까지 허가를 신청하는 소규모 건축에 대한 한시 규정입니다. 적용 대상은 서울시 운영기준으로 확인하세요.`);
+    const park = db.parking.perArea.find(([w]) => use.includes(w));
+    if (park) values.parking = park[1]; else notes.push(`'${use}'의 주차 기준은 면적만으로 계산할 수 없어 입력된 값을 썼습니다. 조례 별표2를 확인하세요.`);
+    if (db.parking.review) notes.push("주차장 조례가 개정되어 주차 기준을 다시 확인해야 합니다.");
+    notes.push(`'${use}'을 지을 수 있는지는 ${names.join(", ")} 건축물 별표에서 확인하세요(자동 판정 안 함).`);
+    return { values, names, notes };
+  }
+  // 조경 면적(㎡). 연면적은 지상 면적만 센다.
+  function landscape(site, floorArea) {
+    const l = db.landscape; if (site < l.minSite) return 0;
+    return site * (site < l.smallSite ? l.smallPercent : l.byFloorArea.find(([min]) => floorArea >= min)[1]) / 100;
+  }
+  const sunDistance = h => (db.sunlight.steps.find(([max]) => h <= max) || [0, h * db.sunlight.aboveRatio])[1];
+  return { pick, landscape, sunDistance, ready, get db() { return db; } };
+})();
+
+// 필지 도형에서 접도, 건축선, 정북일조, 규모를 계산한다. 좌표는 EPSG:5186(m).
 const Core = (() => {
   const { io, geom: G, operation: O, simplify } = jsts;
   const reader = new io.GeoJSONReader(), writer = new io.GeoJSONWriter();
@@ -210,8 +513,6 @@ const Core = (() => {
     for (const p of polys(g)) { out.push(p); for (const [a, b] of edges(p)) if (Math.abs(a[0] - b[0]) * d > 1e-6) out.push(poly([a, b, [b[0], b[1] - d], [a[0], a[1] - d]])); }
     return union(out);
   }
-  const sunDistance = h => h <= 10 ? 1.5 : h / 2;
-
   function envelope(site, around, zones, fronts, r) {
     const wide = fronts.filter(f => f.width >= r.roadWidth);
     const setback = r.setback > 0 && wide.length ? union(wide.map(f => f.line.buffer(r.setback))) : EMPTY;
@@ -221,7 +522,7 @@ const Core = (() => {
     const north = around.filter(p => !OPEN.has(p.jimok));
     return { base, setback, sun, at(h) {
       if (!sun) return base;
-      const d = sunDistance(h);
+      const d = Seoul.sunDistance(h);
       if (!memo.has(d)) {
         const reach = box([b[0], b[1], b[2], b[3] + d + 1]);
         memo.set(d, base.difference(union(north.filter(p => p.geom.intersects(reach)).map(p => sweep(p.geom, d)))));
@@ -253,7 +554,7 @@ const LAYERS = { // CAD 색번호, 선색, 선굵기(pt), 점선
   ENVELOPE: [3, "2E7D32", 1.5], JIBUN: [7, "4A4F57", .5], DIM: [2, "C8102E", .5],
 };
 const Draw = (() => {
-  const K = Core, SUN = [10, 15, 20, 25, 30];
+  const K = Core, SUN = [10, 17, 20, 25, 30];
   const outline = (layer, g, fill) => K.polys(g).map(p => ({ layer, pts: K.ring(p), closed: true, fill }));
   const lines = (layer, g) => K.strings(g).map(s => ({ layer, pts: K.pts(s) }));
   const label = (layer, at, text, size = 1.2, angle = 0) => ({ layer, at, text, size, angle });
@@ -402,8 +703,8 @@ const Deck = (() => {
       ["개별공시지가", m.parcels.filter(p => p.price).map(p => `${p.jibun}: ${nf(p.price, 0)}원/㎡`).join(" / ") || "자료 없음"], ["건축면적 한도", `${nf(A * r.bcr / 100)}㎡ (건폐율 ${r.bcr}%)`]], 14, 11);
     const two = f => [f(base, r.far), f(full, r.far2)];
     table(s, 15, 148, [130, 130, 130], [["규모 검토", `용적률 ${r.far}%`, `완화 ${r.far2}%`], ["용적률상 지상 연면적 한도", ...two((_, v) => `${nf(A * v / 100)}㎡`)], ["사선·건축선 반영 연면적", ...two(f => `${nf(sum(f))}㎡`)],
-      ["층수와 높이", ...two(f => f.length ? `지상 ${f.length}층, ${nf(f.at(-1).top)}m` : "산정 불가")], ["주차", ...two(f => `${Core.parking(sum(f), r.parking)}대`)]], 14, 11);
-    rows(s, 15, 212, 390, 40, ["층별 면적은 건축할 수 있는 영역을 모두 쓴 이론상 최대값입니다. 코어, 주차, 조경을 배치하면 줄어듭니다.", `주차는 지상 연면적을 ${r.parking}㎡당 1대로 계산했습니다. 완화 용적률은 적용 대상인지 구청 확인이 필요합니다.`], 13, { color: GRAY });
+      ["층수와 높이", ...two(f => f.length ? `지상 ${f.length}층, ${nf(f.at(-1).top)}m` : "산정 불가")], ["주차", ...two(f => `${Core.parking(sum(f), r.parking)}대`)], ["조경 면적(최소)", ...two(f => `${nf(Seoul.landscape(A, sum(f)))}㎡`)]], 14, 11);
+    rows(s, 15, 226, 390, 36, ["층별 면적은 건축할 수 있는 영역을 모두 쓴 이론상 최대값입니다. 코어, 주차, 조경을 배치하면 줄어듭니다.", `주차는 지상 연면적을 ${r.parking}㎡당 1대로 계산했습니다. 완화 용적률은 적용 대상인지 구청 확인이 필요합니다.`], 13, { color: GRAY });
     if (images.place) { s = slide("위치도"); image(s, images.place, 15, 34, 390, 232); text(s, 15, 270, 390, 7, "지도 자료: 브이월드 또는 직접 넣은 이미지", 12, { color: GRAY }); }
     s = slide("지적 현황도"); drawing(s, [...g, ...border], fb, 15, 34, 390, 232);
     if (zl.length || images.eum) {
@@ -411,12 +712,21 @@ const Deck = (() => {
       if (images.eum) { image(s, images.eum, 215, 34, 190, 200); text(s, 215, 238, 190, 8, "토지이음 확인도면 (참고용)", 13, { color: GRAY }); }
     }
     s = slide("건축선과 정북일조 검토"); drawing(s, [...g, ...Draw.review(m), ...border, ...Draw.dims(site)], Core.bounds(site.buffer(8)), 15, 34, 265, 232);
-    table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ["10m 이하", "1.5m"], ...Draw.SUN.slice(1).map(h => [`${h}m`, `${h / 2}m`])], 13, 9);
+    table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ["10m 이하", "1.5m"], ["10m 초과 17m 이하", "5m"], ...Draw.SUN.slice(2).map(h => [`${h}m`, `${Seoul.sunDistance(h)}m`])], 13, 9);
     rows(s, 295, 98, 110, 120, [`정북일조: ${env.sun ? "적용" : "적용하지 않음"}`, "도로는 건너편 대지경계선까지의 거리로 계산했습니다.", env.setback.isEmpty() ? "건축선 후퇴: 해당 도로 없음" : `건축선: 폭 ${r.roadWidth}m 이상 도로에서 ${r.setback}m 후퇴`, "녹색은 1층, 파란 점선은 각 높이까지 지을 수 있는 영역입니다."], 13);
     s = slide("남북 단면과 층별 규모"); const c = Draw.section(m); drawing(s, c.shapes, c.bounds, 15, 34, 230, 225, false);
     const n = Math.max(base.length, full.length), t = [["층", "바닥 높이", `용적률 ${r.far}%`, `완화 ${r.far2}%`]];
     for (let i = n - 1; i >= 0; i--) t.push([`${i + 1}층`, `${nf(i ? (full.length > i ? full : base)[i - 1].top : 0)}m`, ...[base, full].map(f => f[i] ? `${nf(f[i].area)}㎡` : "-")]);
     t.push(["합계", "", `${nf(sum(base))}㎡`, `${nf(sum(full))}㎡`]); table(s, 255, 36, [25, 35, 45, 45], t, 12, Math.min(10, 200 / t.length));
+    if (m.picked) {
+      const d = Seoul.db, z = m.picked?.names || [], law = k => `${d.sources[k].name} (시행 ${d.sources[k].effective})`;
+    s = slide("적용 법규와 기준");
+    table(s, 15, 36, [70, 110, 210], [["항목", "적용 값", "근거"], ["건폐율", `${r.bcr}%`, `${law("plan")} 제44조`], ["용적률", `${r.far}% (완화 ${r.far2}%)`, `${law("plan")} 제48조, 제51조`],
+      ["정북일조", env.sun ? "10m 이하 1.5m, 17m 이하 5m, 초과 높이의 1/2" : "적용하지 않음", `${law("arch")} 제35조`], ["조경", `${nf(Seoul.landscape(A, sum(base)))}㎡ 이상`, `${law("arch")} 제24조`],
+      ["주차", `${r.parking}㎡당 1대`, `${d.parking.source}, 확인 ${d.parking.checked}`], ["건축 가능 용도", "별표 확인 필요", z.map(n => d.zones[n].useTable?.title).filter(Boolean).join(" / ") || "용도지역 확인 필요"],
+      ["건축선 후퇴·인접 이격", `${r.setback}m · ${r.gap}m`, "검토용 가정값. 지정 건축선과 건축 조례 별표4 확인 필요"]], 13, 14);
+    text(s, 15, 160, 390, 7, `입력 칸에서 값을 직접 고친 경우 위 조례 값과 다를 수 있습니다. 기준 데이터 갱신일 ${d.updated}.`, 12, { color: GRAY });
+    }
     s = slide("확인이 필요한 사항"); rows(s, 15, 38, 390, 230, [...CAUTIONS, ...m.notes], 15);
     return P;
   }
@@ -424,7 +734,7 @@ const Deck = (() => {
 })();
 const CAUTIONS = ["건폐율, 용적률, 주차 기준은 입력한 값입니다. 해당 지자체의 현행 조례와 대조하세요.", "대지 경계와 면적은 연속지적도 기준입니다. 설계에는 지적측량과 현황측량 성과를 쓰세요.",
   "대지 레벨은 반영하지 않았습니다. 높이는 대지가 평지라고 보고 계산했습니다.", "지정 건축선은 토지이용계획확인서에서 확인한 뒤 후퇴 거리를 맞추세요.",
-  "정북일조의 예외(지구단위계획구역 등에서 폭 20m 이상 도로에 접한 경우)는 자동으로 적용하지 않습니다."];
+  "정북일조의 예외(정북 인접대지가 주거지역이 아닌 경우, 지구단위계획구역 등에서 폭 20m 이상 도로에 접한 경우)는 자동으로 적용하지 않습니다. 17m 이하 5m 기준은 2026-11-12 이후 허가·신고에 적용됩니다."];
 
 // 브이월드 조회. 서버에 올릴 때는 이 파일의 call()만 서버 주소로 바꾸면 인증키를 화면에서 뺄 수 있다.
 const Vworld = (() => {
@@ -498,15 +808,18 @@ async function collect(api, addresses, radius) {
   const zones = Object.keys(OVERLAYS).flatMap((k, i) => ov[i].flatMap(f => { const name = f.properties?.uname || (k === "도시지역" ? null : k); return name ? [{ name, geom: Core.read(f.geometry) }] : []; }));
   return { all, chosen, zones, buildings: bld.map(f => Core.read(f.geometry)), notes };
 }
-function analyse(data, rules, radius) {
+function analyse(data, rules, radius, use = { auto: false, address: null, use: "" }) {
   const parcels = data.all.filter(p => data.chosen.has(p.pnu));
   if (!parcels.length) throw new Error("지도에서 대상 필지를 하나 이상 고르세요.");
   const site = Core.merge(parcels); if (!site) throw new Error("고른 필지들이 서로 붙어 있지 않습니다. 붙어 있는 필지만 고르세요.");
   const around = data.all.filter(p => !data.chosen.has(p.pnu)), b = Core.bounds(site);
   const zoneNames = [...new Set(data.zones.filter(z => z.geom.intersection(site).getArea() > 1).map(z => z.name))].sort();
-  const notes = [...data.notes]; if (!zoneNames.length) notes.push("용도지역을 확인하지 못했습니다. 정북일조 '자동'은 적용하는 것으로 계산합니다.");
+  const zoneAreas = zoneNames.map(n => [n, data.zones.filter(z => z.name === n).reduce((t, z) => t + z.geom.intersection(site).getArea(), 0)]);
+  const picked = use.address === null ? null : Seoul.pick(zoneAreas, use.address, use.use);
+  if (picked && use.auto) Object.assign(rules, picked.values);
+  const notes = [...data.notes, ...(picked && use.auto ? picked.notes : [])]; if (!zoneNames.length) notes.push("용도지역을 확인하지 못했습니다. 정북일조 '자동'은 적용하는 것으로 계산합니다.");
   const fronts = Core.frontages(site, around), env = Core.envelope(site, around, zoneNames, fronts, rules);
-  return { parcels, around, site, zoneNames, zones: data.zones, buildings: data.buildings, fronts, env, rules, notes, frame: Core.box([b[0] - radius, b[1] - radius, b[2] + radius, b[3] + radius]),
+  return { picked, parcels, around, site, zoneNames, zones: data.zones, buildings: data.buildings, fronts, env, rules, notes, frame: Core.box([b[0] - radius, b[1] - radius, b[2] + radius, b[3] + radius]),
     base: Core.stack(site, env, rules, rules.far), full: Core.stack(site, env, rules, rules.far2) };
 }
 function demoData() { // 실제 땅이 아닌 가상 대지
@@ -534,11 +847,11 @@ const radius = () => Math.min(200, Math.max(30, parseFloat($("radius").value) ||
 function save() {
   try {
     if (!$("remember").checked) return localStorage.removeItem(KEY);
-    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: $("addr").value, use: $("use").value, sun: $("sun").value, radius: $("radius").value, rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
+    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: $("addr").value, use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
   } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; } catch { /* 저장된 값 없음 */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; } catch { /* 저장된 값 없음 */ }
 }
 
 function svg(shapes, b, pick) {
@@ -565,11 +878,21 @@ function summary() {
   const f = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }), m = model, A = m.site.getArea(), sum = a => a.reduce((t, v) => t + v.area, 0);
   const row = (k, ...v) => `<tr><th scope="row">${k}</th>${v.map(x => `<td>${x}</td>`).join("")}</tr>`, both = g => [m.base, m.full].map(g);
   $("summary").innerHTML = `<dl><div><dt>대지</dt><dd>${esc(m.parcels.map(p => p.jibun).join(", "))}</dd></div><div><dt>대지면적</dt><dd>${f(A)}㎡</dd></div><div><dt>용도지역</dt><dd>${esc(m.zoneNames.join(", ") || "확인 못함")}</dd></div><div><dt>접한 도로</dt><dd>${[...new Set(m.fronts.map(x => Math.round(x.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "없음"}</dd></div></dl>
-  <table><thead><tr><th scope="col">규모 검토</th><th scope="col">${m.rules.far}%</th><th scope="col">완화 ${m.rules.far2}%</th></tr></thead><tbody>${row("지상 연면적", ...both(x => f(sum(x)) + "㎡"))}${row("층수", ...both(x => x.length ? x.length + "층" : "불가"))}${row("높이", ...both(x => x.length ? f(x.at(-1).top) + "m" : "-"))}${row("주차", ...both(x => Core.parking(sum(x), m.rules.parking) + "대"))}</tbody></table>${m.notes.length ? `<ul>${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
+  <table><thead><tr><th scope="col">규모 검토</th><th scope="col">${m.rules.far}%</th><th scope="col">완화 ${m.rules.far2}%</th></tr></thead><tbody>${row("지상 연면적", ...both(x => f(sum(x)) + "㎡"))}${row("층수", ...both(x => x.length ? x.length + "층" : "불가"))}${row("높이", ...both(x => x.length ? f(x.at(-1).top) + "m" : "-"))}${row("주차", ...both(x => Core.parking(sum(x), m.rules.parking) + "대"))}${row("조경", ...both(x => f(Seoul.landscape(A, sum(x))) + "㎡"))}</tbody></table>${m.notes.length ? `<ul>${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
+}
+function lawInfo() {
+  const d = Seoul.db, z = model?.picked?.names || [];
+  $("law").innerHTML = `서울시 조례 기준, 데이터 갱신일 ${esc(d.updated)}<br>` + Object.values(d.sources).map(s => `<a target="_blank" rel="noopener" href="${esc(encodeURI(s.url))}">${esc(s.name.replace("서울특별시 ", ""))}</a> (시행 ${esc(s.effective)})`).join("<br>") +
+    z.map(n => d.zones[n].useTable).filter(Boolean).map(t => `<br><a target="_blank" rel="noopener" href="${esc(t.url.replace("http:", "https:"))}">${esc(t.title.split("(")[0])} 별표</a>`).join("");
 }
 function update() {
   if (!data) return;
-  try { model = analyse(data, rules(), radius()); summary(); say(demo ? "가상 대지입니다. 실제 땅의 결과가 아닙니다." : "계산을 마쳤습니다. 도면을 확인하고 내려받으세요.", "ok"); }
+  try {
+    const address = demo ? "" : $("addr").value.trim(), seoul = demo || /^서울/.test(address) || [...data.chosen][0]?.startsWith("11");
+    model = analyse(data, rules(), radius(), { auto: $("auto").checked, address: seoul ? address : null, use: info().use });
+    if (!seoul) model.notes.push("서울 밖의 대지라 조례 값을 자동으로 넣지 않았습니다. 검토 기준을 직접 입력하세요.");
+    if ($("auto").checked && model.picked) for (const [k, v] of Object.entries(model.picked.values)) $(`r_${k}`).value = v;
+    lawInfo(); summary(); say(demo ? "가상 대지입니다. 실제 땅의 결과가 아닙니다." : "계산을 마쳤습니다. 도면을 확인하고 내려받으세요.", "ok"); }
   catch (e) { model = null; $("summary").innerHTML = ""; say(e.message, "bad"); }
   $("dxf").disabled = $("ppt").disabled = !model; draw();
 }
@@ -617,8 +940,8 @@ document.querySelector("[role=tablist]").addEventListener("click", e => { const 
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); update(); slots(); };
 $("sheet").addEventListener("click", e => { const p = e.target.closest(".lot"); if (p) toggle(p); });
 $("sheet").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".lot")) { e.preventDefault(); const id = e.target.dataset.pnu; toggle(e.target); document.querySelector(`.lot[data-pnu="${CSS.escape(id)}"]`)?.focus(); } });
-$("rules").addEventListener("change", update); $("sun").addEventListener("change", update);
+$("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
-load(); draw();
+load(); lawInfo(); draw(); Seoul.ready.then(() => { lawInfo(); update(); });
 
 $("cautions").innerHTML = CAUTIONS.map(c => `<li>${c}</li>`).join("");</script></body></html>
