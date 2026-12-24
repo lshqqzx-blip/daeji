@@ -29,11 +29,15 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;font-size:13px}.legend button{font-size:13px;padding:4px 10px}.legend span{display:flex;gap:6px;margin-left:auto}
 .legend [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}.legend [aria-pressed=false] i{opacity:.25}
 .legend i{display:inline-block;width:18px;height:12px;margin-right:6px;background:var(--c);border:1px solid #8a8f98}.legend i.district{background:none;border:2px dashed var(--c)}
+#review{margin:0 16px;background:var(--paper);border:1px solid var(--line);border-top:0;padding:10px 12px}#review .legend{margin:8px 0 0}
+.heights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.heights button{width:100%;font-size:13px;padding:4px}.heights label{display:flex;align-items:center;gap:4px;margin:4px 0 0}.heights input{margin:0;padding:4px 6px}.heights small{margin:2px 0 0;min-height:18px}
+#review [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}#review [aria-pressed=false] i{opacity:.25}
+.heights i{display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:3px dashed var(--c)}
 .uses th,.uses td{text-align:left;padding:6px 8px}.src{color:var(--sub);font-size:12px}
 dl{margin:0 0 18px}dl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);flex:0 0 64px}dd{margin:0;font-weight:700}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}tbody th{font-weight:400;color:var(--sub)}
 #summary ul,#cautions{padding-left:18px;margin:14px 0;font-size:13px;color:var(--sub)}#summary{margin-bottom:24px}#out{display:grid;gap:8px;margin-bottom:22px}a{color:var(--focus)}
-@media(max-width:1000px){body{display:block;height:auto}aside,aside:first-child,aside:last-child{border:0}#sheet{height:70vh}#images{grid-template-columns:1fr}}
+@media(max-width:1000px){.heights{grid-template-columns:repeat(2,1fr)}body{display:block;height:auto}aside,aside:first-child,aside:last-child{border:0}#sheet{height:70vh}#images{grid-template-columns:1fr}}
 </style></head><body>
 <aside><h1>대지분석</h1>
 <form id="form"><label>지번 (여러 필지는 쉼표로 구분)<input id="addr" required placeholder="서울특별시 강남구 도곡동 544-5"></label>
@@ -45,6 +49,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
 <nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
+<div id="review" hidden><div class="heights"><div><button type="button" data-key="sun0" aria-pressed="true"><i style="--c:#1F5FBF"></i>일조 1</button><label><input type="number" id="h_0" min="0" step="0.1" value="10" aria-label="일조 1 건축물 높이(m)">m</label><small id="hn_0"></small></div><div><button type="button" data-key="sun1" aria-pressed="true"><i style="--c:#8E24AA"></i>일조 2</button><label><input type="number" id="h_1" min="0" step="0.1" value="17" aria-label="일조 2 건축물 높이(m)">m</label><small id="hn_1"></small></div><div><button type="button" data-key="sun2" aria-pressed="true"><i style="--c:#00838F"></i>일조 3</button><label><input type="number" id="h_2" min="0" step="0.1" value="20" aria-label="일조 3 건축물 높이(m)">m</label><small id="hn_2"></small></div><div><button type="button" data-key="sun3" aria-pressed="true"><i style="--c:#6D4C41"></i>일조 4</button><label><input type="number" id="h_3" min="0" step="0.1" value="25" aria-label="일조 4 건축물 높이(m)">m</label><small id="hn_3"></small></div><div><button type="button" data-key="sun4" aria-pressed="true"><i style="--c:#37474F"></i>일조 5</button><label><input type="number" id="h_4" min="0" step="0.1" value="30" aria-label="일조 5 건축물 높이(m)">m</label><small id="hn_4"></small></div></div>
+<div class="legend" role="group" aria-label="표시 항목"><button type="button" data-key="site" aria-pressed="true"><i class="district" style="--c:#C8102E"></i>대상 대지</button><button type="button" data-key="dims" aria-pressed="true"><i class="" style="--c:#C8102E"></i>치수</button><button type="button" data-key="envelope" aria-pressed="true"><i class="" style="--c:#2E7D32"></i>1층 건축 가능 영역</button><button type="button" data-key="setback" aria-pressed="true"><i class="district" style="--c:#E07B00"></i>건축선</button><button type="button" data-key="around" aria-pressed="true"><i class="" style="--c:#8A8F98"></i>주변 필지</button><button type="button" data-key="buildings" aria-pressed="true"><i class="" style="--c:#DDE1E6"></i>주변 건물</button><span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div></div>
 <div id="zoning" hidden></div>
 <div id="images" hidden><section class="slot" id="placeSlot" tabindex="0"><h2>위치도</h2><p id="placeHelp"></p><img alt="넣은 위치도" hidden><img id="placeRemote" alt="브이월드 지도" hidden></section>
 <section class="slot" id="eumSlot" tabindex="0"><h2>토지이음 확인도면</h2><p>토지이음에서 '도면 크게 보기'를 열고 Win+Shift+S로 캡처한 뒤, 이 칸을 누르고 Ctrl+V로 붙여넣으세요.</p><a id="eumLink" target="_blank" rel="noopener" hidden>이 필지의 토지이음 페이지 열기</a><img alt="넣은 확인도면" hidden></section></div><p id="hint"></p></main>
@@ -557,6 +563,7 @@ const Core = (() => {
 const LAYERS = { // CAD 색번호, 선색, 선굵기(pt), 점선
   CADA: [8, "8A8F98", .5], ROAD: [9, "B9BEC6", .5], BLDG: [252, "A9AFB8", .5], ZONE: [6, "A64D79", 1], FACIL: [4, "7C8794", .5], DIST: [6, "A64D79", 1.5, 1],
   SITE: [1, "C8102E", 2.25], SETBACK: [30, "E07B00", 1.25, 1], SUN: [5, "1F5FBF", 1, 1],
+  SUN1: [5, "1F5FBF", 1.25, 1], SUN2: [6, "8E24AA", 1.25, 1], SUN3: [4, "00838F", 1.25, 1], SUN4: [34, "6D4C41", 1.25, 1], SUN5: [8, "37474F", 1.25, 1],
   ENVELOPE: [3, "2E7D32", 1.5], JIBUN: [7, "4A4F57", .5], DIM: [2, "C8102E", .5],
 };
 const Draw = (() => {
@@ -586,18 +593,29 @@ const Draw = (() => {
     while (i < n.length - 1 && d > n[i]) d -= n[i++];
     return [0, 1].map(k => p[i][k] + (p[i + 1][k] - p[i][k]) * d / n[i]);
   }
-  function review(m) {
-    const { env, site, rules } = m, out = outline("ENVELOPE", K.largest(env.at(rules.first)));
-    let last = null;
-    if (env.sun) for (const h of SUN) {
-      const plate = K.largest(env.at(h));
-      if (plate.isEmpty() || (last && last.symDifference(plate).getArea() < .1)) continue;
-      last = plate; out.push(...outline("SUN", plate));
-      const cut = K.strings(plate.getBoundary().intersection(env.base.buffer(-.05))).sort((a, b) => b.getLength() - a.getLength())[0];
-      if (cut && cut.getLength() > 1) out.push(label("SUN", along(K.pts(cut), h / 35), `H=${h}m`, .9));
-    }
-    if (!env.setback.isEmpty()) out.push(...lines("SETBACK", env.setback.getBoundary().intersection(site)));
+  // 높이 h 에서 정북일조 때문에 생기는 선. 대지 경계나 건축선과 겹치는 부분은 뺀다.
+  function sunLimit(m, h) {
+    const { env } = m;
+    if (!env.sun) return { lines: [], note: "일조 적용 안 함" };
+    if (!(h > 0)) return { lines: [], note: "" };
+    const plate = env.at(h), d = Seoul.sunDistance(h);
+    if (plate.isEmpty()) return { lines: [], note: `정북 ${+d.toFixed(2)}m, 지을 수 없음` };
+    const cut = K.strings(plate.getBoundary().difference(env.base.getBoundary().buffer(.05))).filter(l => l.getLength() > .5).sort((a, b) => b.getLength() - a.getLength());
+    return { lines: cut, note: `정북 ${+d.toFixed(2)}m${cut.length ? "" : ", 대지에 영향 없음"}` };
+  }
+  function review(m, off = new Set()) {
+    const { env, site, rules } = m, out = off.has("envelope") ? [] : outline("ENVELOPE", K.largest(env.at(rules.first)));
+    (m.heights || SUN).forEach((h, i) => {
+      const cut = off.has(`sun${i}`) ? [] : sunLimit(m, h).lines; if (!cut.length) return;
+      out.push(...cut.map(l => ({ layer: `SUN${i + 1}`, pts: K.pts(l) })), label(`SUN${i + 1}`, along(K.pts(cut[0]), .14 + .18 * i), `H=${h}m`, .9));
+    });
+    if (!off.has("setback") && !env.setback.isEmpty()) out.push(...lines("SETBACK", env.setback.getBoundary().intersection(site)));
     return out;
+  }
+  // 건축선·일조 도면 전체. off 에 든 항목은 뺀다.
+  function reviewSheet(m, frame, off = new Set()) {
+    const base = { ...m, around: off.has("around") ? [] : m.around, buildings: off.has("buildings") ? [] : m.buildings };
+    return [...ground(base, frame), ...review(m, off), ...(off.has("site") ? [] : outline("SITE", m.site)), ...(off.has("dims") ? [] : dims(m.site))];
   }
   const zoneLines = (m, frame) => m.zones.flatMap(z => outline({ zone: "ZONE", district: "DIST", facility: "FACIL" }[z.cls] || "ZONE", z.geom.intersection(frame)));
   function zoneLabels(m, frame) {
@@ -619,7 +637,7 @@ const Draw = (() => {
     for (const f of base) { const s = span(f.plate); if (s) out.push({ layer: "ENVELOPE", closed: true, fill: "E6F2E7", pts: [[s[0], low], [s[1], low], [s[1], f.top], [s[0], f.top], [s[0], low]] }, label("JIBUN", [(s[0] + s[1]) / 2, (low + f.top) / 2], `${f.no}층`, 1.3)); low = f.top; }
     return { shapes: out, bounds: [lot[0] - 10, -4, lot[1] + 10, top + 1] };
   }
-  return { SUN, outline, lines, label, ground, dims, review, zoneLines, zoneLabels, section };
+  return { SUN, sunLimit, reviewSheet, outline, lines, label, ground, dims, review, zoneLines, zoneLabels, section };
 })();
 
 // AutoCAD가 폭넓게 읽는 R12 형식, 한글은 CP949로 저장한다.
@@ -742,7 +760,7 @@ const Deck = (() => {
       const need = Math.max((b[2] - b[0]) * 1000 / w, (b[3] - b[1]) * 1000 / h), scale = SCALES.find(k => k >= need) || SCALES.at(-1), mm = 1000 / scale;
       const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, at = q => [x + w / 2 + (q[0] - cx) * mm, y + h / 2 - (q[1] - cy) * mm];
       for (const sh of shapes) {
-        const [, color, width, dash] = LAYERS[sh.layer], ln = { color, width, dashType: dash ? "dash" : "solid" };
+        const [, base, width, dash] = LAYERS[sh.layer], color = sh.color || base, ln = { color, width, dashType: dash ? "dash" : "solid" };
         if (sh.text != null) {
           if (sh.at[0] < b[0] || sh.at[0] > b[2] || sh.at[1] < b[1] || sh.at[1] > b[3]) continue;
           const [px, py] = at(sh.at); text(s, px - 20, py - 3, 40, 6, sh.text, Math.max(7, Math.min(14, sh.size * mm * 2.835)), { color, bold: sh.layer === "DIM", align: "center", valign: "middle", rotate: (360 - (sh.angle || 0)) % 360 }); continue;
@@ -785,9 +803,9 @@ const Deck = (() => {
       s = slide("지역·지구 지정 현황"); table(s, 15, 36, [70, 270, 50], [["필지", "지역·지구 등", "저촉 여부"], ...uses.list.slice(i, i + 20)], 12, 10);
       text(s, 15, 262, 390, 7, uses.official ? "출처: 브이월드 토지이용계획 속성조회" : "출처: 브이월드 도형 겹침 계산. 다른 법령에 따른 지정 사항은 빠져 있을 수 있습니다.", 11, { color: GRAY });
     }
-    s = slide("건축선과 정북일조 검토"); drawing(s, [...g, ...Draw.review(m), ...border, ...Draw.dims(site)], Core.bounds(site.buffer(8)), 15, 34, 265, 232);
-    table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ["10m 이하", "1.5m"], ["10m 초과 17m 이하", "5m"], ...Draw.SUN.slice(2).map(h => [`${h}m`, `${Seoul.sunDistance(h)}m`])], 13, 9);
-    rows(s, 295, 98, 110, 120, [`정북일조: ${env.sun ? "적용" : "적용하지 않음"}`, "도로는 건너편 대지경계선까지의 거리로 계산했습니다.", env.setback.isEmpty() ? "건축선 후퇴: 해당 도로 없음" : `건축선: 폭 ${r.roadWidth}m 이상 도로에서 ${r.setback}m 후퇴`, "녹색은 1층, 파란 점선은 각 높이까지 지을 수 있는 영역입니다."], 13);
+    s = slide("건축선과 정북일조 검토"); const off = m.reviewOff || new Set(); drawing(s, Draw.reviewSheet(m, frame, off), Core.bounds(site.buffer(8)), 15, 34, 265, 232);
+    table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ...(m.heights || Draw.SUN).filter((h, i) => h > 0 && !off.has(`sun${i}`)).map(h => [`${h}m`, env.sun ? `${+Seoul.sunDistance(h).toFixed(2)}m` : "-"])], 13, 9);
+    rows(s, 295, 98, 110, 120, [`정북일조: ${env.sun ? "적용" : "적용하지 않음"}`, "도로는 건너편 대지경계선까지의 거리로 계산했습니다.", env.setback.isEmpty() ? "건축선 후퇴: 해당 도로 없음" : `건축선: 폭 ${r.roadWidth}m 이상 도로에서 ${r.setback}m 후퇴`, "녹색은 1층, 색 점선은 표의 높이에서의 일조 제한선입니다."], 13);
     s = slide("남북 단면과 층별 규모"); const c = Draw.section(m); drawing(s, c.shapes, c.bounds, 15, 34, 230, 225, false);
     const n = Math.max(base.length, full.length), t = [["층", "바닥 높이", `용적률 ${r.far}%`, `완화 ${r.far2}%`]];
     for (let i = n - 1; i >= 0; i--) t.push([`${i + 1}층`, `${nf(i ? (full.length > i ? full : base)[i - 1].top : 0)}m`, ...[base, full].map(f => f[i] ? `${nf(f[i].area)}㎡` : "-")]);
@@ -913,7 +931,8 @@ function demoData() { // 실제 땅이 아닌 가상 대지
 
 const $ = id => document.getElementById(id), KEY = "daeji.v1";
 const RULES = [["bcr", "건폐율 (%)", 50], ["far", "용적률 (%)", 250], ["far2", "완화 용적률 (%)", 300], ["parking", "주차 1대당 면적 (㎡)", 134], ["setback", "건축선 후퇴 (m)", 3], ["roadWidth", "후퇴 적용 도로 폭 (m)", 20], ["gap", "인접대지 이격 (m)", .5], ["first", "1층 층고 (m)", 4.5], ["floor", "기준층 층고 (m)", 4], ["minFloor", "최소 층 면적 (㎡)", 60]];
-const hidden = new Set(); // 끈 범례 이름
+const hidden = new Set(), reviewOff = new Set(); // 끈 범례 이름, 건축선·일조에서 끈 항목
+const heights = () => [0, 1, 2, 3, 4].map(i => { const v = parseFloat($(`h_${i}`).value); return v > 0 ? v : null; });
 let data = null, model = null, demo = false, tab = "map", images = {}, view = null;
 
 $("rules").innerHTML = RULES.map(([k, l, v]) => `<label>${l}<input type="number" id="r_${k}" value="${v}" min="0" step="any"></label>`).join("");
@@ -929,11 +948,11 @@ const radius = () => Math.min(200, Math.max(30, parseFloat($("radius").value) ||
 function save() {
   try {
     if (!$("remember").checked) return localStorage.removeItem(KEY);
-    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: $("addr").value, use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
+    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: $("addr").value, use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
   } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; } catch { /* 저장된 값 없음 */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; s.heights?.forEach((v, i) => $(`h_${i}`).value = v); } catch { /* 저장된 값 없음 */ }
 }
 
 function svg(shapes, b, pick) {
@@ -946,15 +965,20 @@ function svg(shapes, b, pick) {
 }
 function draw() {
   document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
-  $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("sheet").hidden = tab === "images" || tab === "zoning";
+  $("review").hidden = tab !== "review" || !model; $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("sheet").hidden = tab === "images" || tab === "zoning";
   if (!data) return;
-  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층, 파란 점선은 각 높이까지 지을 수 있는 영역, 주황 점선은 건축선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
+  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
   if (tab === "map") {
     const f = Core.box(view), m = { around: data.all.filter(p => !data.chosen.has(p.pnu)), parcels: data.all.filter(p => data.chosen.has(p.pnu)), buildings: data.buildings };
     $("sheet").innerHTML = svg([...Draw.ground(m, f), ...(model ? Draw.outline("SITE", model.site) : [])], view, data.all.filter(p => p.jimok !== "도" && p.geom.intersects(f)));
   } else if (tab === "zoning") zoningView();
   else if (!model) $("sheet").innerHTML = "";
-  else if (tab === "review") $("sheet").innerHTML = svg([...Draw.ground(model, model.frame), ...Draw.review(model), ...Draw.outline("SITE", model.site), ...Draw.dims(model.site)], Core.bounds(model.site.buffer(8)));
+  else if (tab === "review") {
+    model.heights = heights();
+    $("sheet").innerHTML = svg(Draw.reviewSheet(model, model.frame, reviewOff), Core.bounds(model.site.buffer(8)));
+    model.heights.forEach((h, i) => $(`hn_${i}`).textContent = Draw.sunLimit(model, h).note);
+    document.querySelectorAll("#review [data-key]").forEach(b => b.setAttribute("aria-pressed", !reviewOff.has(b.dataset.key)));
+  }
   else if (tab === "section") { const s = Draw.section(model); $("sheet").innerHTML = svg(s.shapes, s.bounds); }
 }
 function zoningView() {
@@ -998,7 +1022,7 @@ function update() {
   catch (e) { model = null; $("summary").innerHTML = ""; say(e.message, "bad"); }
   $("dxf").disabled = $("ppt").disabled = !model; draw();
 }
-function show(d, isDemo) { hidden.clear(); data = d; demo = isDemo; model = null; images = {}; $("placeRemote").removeAttribute("src"); slots(); const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
+function show(d, isDemo) { hidden.clear(); reviewOff.clear(); data = d; demo = isDemo; model = null; images = {}; $("placeRemote").removeAttribute("src"); slots(); const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
 
 async function run(ev) {
   ev.preventDefault();
@@ -1030,14 +1054,14 @@ for (const k of ["place", "eum"]) {
 }
 const info = () => { const d = new Date(); return { title: demo ? "가상 대지" : $("addr").value.trim(), use: $("use").value.trim() || "근린생활시설", demo, date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; };
 const fileName = ext => `대지분석_${info().title.replace(/[\\/:*?"<>|]/g, "_")}.${ext}`;
-const dxfShapes = m => [...Draw.ground(m, m.frame), ...Draw.zoneLines(m, m.frame), ...Draw.review(m), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site)];
+const dxfShapes = m => [...Draw.ground(m, m.frame), ...Draw.zoneLines(m, m.frame), ...Draw.review({ ...m, heights: heights() }), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site)];
 function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { say(`파일을 만들지 못했습니다. ${e.message}`, "bad"); } finally { btn.disabled = !model; } }
 
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
-$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, images, hidden }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
+$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, images, hidden, reviewOff, heights: heights() }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); update(); slots(); loadUses(); };
 $("sheet").addEventListener("click", e => { const p = e.target.closest(".lot"); if (p) toggle(p); });
@@ -1051,6 +1075,15 @@ $("zoning").addEventListener("click", e => {
   zoningView();
   [...document.querySelectorAll(".legend button")].find(x => x.dataset.name === name && x.dataset.all === all)?.focus();
 });
+$("review").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const { key, all } = b.dataset;
+  if (all === "on") reviewOff.clear();
+  else if (all === "off") document.querySelectorAll("#review [data-key]").forEach(x => reviewOff.add(x.dataset.key));
+  else reviewOff.delete(key) || reviewOff.add(key);
+  draw();
+});
+$("review").addEventListener("input", () => { draw(); save(); });
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
 load(); lawInfo(); draw(); Seoul.ready.then(() => { lawInfo(); update(); });
