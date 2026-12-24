@@ -29,9 +29,9 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;font-size:13px}.legend button{font-size:13px;padding:4px 10px}.legend span{display:flex;gap:6px;margin-left:auto}
 .legend [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}.legend [aria-pressed=false] i{opacity:.25}
 .legend i{display:inline-block;width:18px;height:12px;margin-right:6px;background:var(--c);border:1px solid #8a8f98}.legend i.district{background:none;border:2px dashed var(--c)}
-#review{margin:0 16px;background:var(--paper);border:1px solid var(--line);border-top:0;padding:10px 12px}#review .legend{margin:8px 0 0}
+#review{margin:0 16px;background:var(--paper);border:1px solid var(--line);border-top:0;padding:10px 12px}#reviewTop{margin:0 16px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-bottom:0}#reviewTop .legend{margin:0}#reviewTop:not([hidden])+#sheet{margin-top:0}
 .heights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.heights button{width:100%;font-size:13px;padding:4px}.heights label{display:flex;align-items:center;gap:4px;margin:4px 0 0}.heights input{margin:0;padding:4px 6px}.heights small{margin:2px 0 0;min-height:18px}
-#review [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}#review [aria-pressed=false] i{opacity:.25}
+#review [aria-pressed=false],#reviewTop [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}#review [aria-pressed=false] i,#reviewTop [aria-pressed=false] i{opacity:.25}
 .heights i{display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:3px dashed var(--c)}
 .uses th,.uses td{text-align:left;padding:6px 8px}.src{color:var(--sub);font-size:12px}
 dl{margin:0 0 18px}dl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);flex:0 0 64px}dd{margin:0;font-weight:700}
@@ -48,9 +48,10 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
 <nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
+<div id="reviewTop" class="rv" hidden><div class="legend" role="group" aria-label="표시 항목"><button type="button" data-key="site" aria-pressed="true"><i class="district" style="--c:#C8102E"></i>대상 대지</button><button type="button" data-key="dims" aria-pressed="true"><i class="" style="--c:#C8102E"></i>치수</button><button type="button" data-key="envelope" aria-pressed="true"><i class="" style="--c:#2E7D32"></i>1층 건축 가능 영역</button><button type="button" data-key="setback" aria-pressed="true"><i class="district" style="--c:#E07B00"></i>건축선</button><button type="button" data-key="around" aria-pressed="true"><i class="" style="--c:#8A8F98"></i>주변 필지</button><button type="button" data-key="buildings" aria-pressed="true"><i class="" style="--c:#DDE1E6"></i>주변 건물</button><span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div></div>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
-<div id="review" hidden><div class="heights"><div><button type="button" data-key="sun0" aria-pressed="true"><i style="--c:#1F5FBF"></i>일조 1</button><label><input type="number" id="h_0" min="0" step="0.1" value="10" aria-label="일조 1 건축물 높이(m)">m</label><small id="hn_0"></small></div><div><button type="button" data-key="sun1" aria-pressed="true"><i style="--c:#8E24AA"></i>일조 2</button><label><input type="number" id="h_1" min="0" step="0.1" value="17" aria-label="일조 2 건축물 높이(m)">m</label><small id="hn_1"></small></div><div><button type="button" data-key="sun2" aria-pressed="true"><i style="--c:#00838F"></i>일조 3</button><label><input type="number" id="h_2" min="0" step="0.1" value="20" aria-label="일조 3 건축물 높이(m)">m</label><small id="hn_2"></small></div><div><button type="button" data-key="sun3" aria-pressed="true"><i style="--c:#6D4C41"></i>일조 4</button><label><input type="number" id="h_3" min="0" step="0.1" value="25" aria-label="일조 4 건축물 높이(m)">m</label><small id="hn_3"></small></div><div><button type="button" data-key="sun4" aria-pressed="true"><i style="--c:#37474F"></i>일조 5</button><label><input type="number" id="h_4" min="0" step="0.1" value="30" aria-label="일조 5 건축물 높이(m)">m</label><small id="hn_4"></small></div></div>
-<div class="legend" role="group" aria-label="표시 항목"><button type="button" data-key="site" aria-pressed="true"><i class="district" style="--c:#C8102E"></i>대상 대지</button><button type="button" data-key="dims" aria-pressed="true"><i class="" style="--c:#C8102E"></i>치수</button><button type="button" data-key="envelope" aria-pressed="true"><i class="" style="--c:#2E7D32"></i>1층 건축 가능 영역</button><button type="button" data-key="setback" aria-pressed="true"><i class="district" style="--c:#E07B00"></i>건축선</button><button type="button" data-key="around" aria-pressed="true"><i class="" style="--c:#8A8F98"></i>주변 필지</button><button type="button" data-key="buildings" aria-pressed="true"><i class="" style="--c:#DDE1E6"></i>주변 건물</button><span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div></div>
+<div id="review" class="rv" hidden><div class="heights"><div><button type="button" data-key="sun0" aria-pressed="true"><i style="--c:#1F5FBF"></i>일조 1</button><label><input type="number" id="h_0" min="0" step="0.1" value="10" aria-label="일조 1 건축물 높이(m)">m</label><small id="hn_0"></small></div><div><button type="button" data-key="sun1" aria-pressed="true"><i style="--c:#8E24AA"></i>일조 2</button><label><input type="number" id="h_1" min="0" step="0.1" value="17" aria-label="일조 2 건축물 높이(m)">m</label><small id="hn_1"></small></div><div><button type="button" data-key="sun2" aria-pressed="true"><i style="--c:#00838F"></i>일조 3</button><label><input type="number" id="h_2" min="0" step="0.1" value="20" aria-label="일조 3 건축물 높이(m)">m</label><small id="hn_2"></small></div><div><button type="button" data-key="sun3" aria-pressed="true"><i style="--c:#6D4C41"></i>일조 4</button><label><input type="number" id="h_3" min="0" step="0.1" value="25" aria-label="일조 4 건축물 높이(m)">m</label><small id="hn_3"></small></div><div><button type="button" data-key="sun4" aria-pressed="true"><i style="--c:#37474F"></i>일조 5</button><label><input type="number" id="h_4" min="0" step="0.1" value="30" aria-label="일조 5 건축물 높이(m)">m</label><small id="hn_4"></small></div></div>
+</div>
 <div id="zoning" hidden></div>
 <div id="images" hidden><section class="slot" id="placeSlot" tabindex="0"><h2>위치도</h2><p id="placeHelp"></p><img alt="넣은 위치도" hidden><img id="placeRemote" alt="브이월드 지도" hidden></section>
 <section class="slot" id="eumSlot" tabindex="0"><h2>토지이음 확인도면</h2><p>토지이음에서 '도면 크게 보기'를 열고 Win+Shift+S로 캡처한 뒤, 이 칸을 누르고 Ctrl+V로 붙여넣으세요.</p><a id="eumLink" target="_blank" rel="noopener" hidden>이 필지의 토지이음 페이지 열기</a><img alt="넣은 확인도면" hidden></section></div><p id="hint"></p></main>
@@ -965,7 +966,7 @@ function svg(shapes, b, pick) {
 }
 function draw() {
   document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
-  $("review").hidden = tab !== "review" || !model; $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("sheet").hidden = tab === "images" || tab === "zoning";
+  $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("sheet").hidden = tab === "images" || tab === "zoning";
   if (!data) return;
   const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
   if (tab === "map") {
@@ -977,7 +978,7 @@ function draw() {
     model.heights = heights();
     $("sheet").innerHTML = svg(Draw.reviewSheet(model, model.frame, reviewOff), Core.bounds(model.site.buffer(8)));
     model.heights.forEach((h, i) => $(`hn_${i}`).textContent = Draw.sunLimit(model, h).note);
-    document.querySelectorAll("#review [data-key]").forEach(b => b.setAttribute("aria-pressed", !reviewOff.has(b.dataset.key)));
+    document.querySelectorAll(".rv [data-key]").forEach(b => b.setAttribute("aria-pressed", !reviewOff.has(b.dataset.key)));
   }
   else if (tab === "section") { const s = Draw.section(model); $("sheet").innerHTML = svg(s.shapes, s.bounds); }
 }
@@ -1075,14 +1076,14 @@ $("zoning").addEventListener("click", e => {
   zoningView();
   [...document.querySelectorAll(".legend button")].find(x => x.dataset.name === name && x.dataset.all === all)?.focus();
 });
-$("review").addEventListener("click", e => {
+document.querySelectorAll(".rv").forEach(el => el.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const { key, all } = b.dataset;
   if (all === "on") reviewOff.clear();
-  else if (all === "off") document.querySelectorAll("#review [data-key]").forEach(x => reviewOff.add(x.dataset.key));
+  else if (all === "off") document.querySelectorAll(".rv [data-key]").forEach(x => reviewOff.add(x.dataset.key));
   else reviewOff.delete(key) || reviewOff.add(key);
   draw();
-});
+}));
 $("review").addEventListener("input", () => { draw(); save(); });
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
