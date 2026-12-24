@@ -33,6 +33,8 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 .heights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.heights button{width:100%;font-size:13px;padding:4px}.heights label{display:flex;align-items:center;gap:4px;margin:4px 0 0}.heights input{margin:0;padding:4px 6px}.heights small{margin:2px 0 0;min-height:18px}
 #review [aria-pressed=false],#reviewTop [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}#review [aria-pressed=false] i,#reviewTop [aria-pressed=false] i{opacity:.25}
 .heights i{display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:3px dashed var(--c)}
+#notice{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#notice h2{margin:0 0 8px}#notice table{margin-bottom:20px;border-top:2px solid var(--sub);table-layout:fixed}
+#notice th,#notice td{border:1px solid var(--line);padding:12px;vertical-align:middle;text-align:left;font-weight:400}#notice th{background:#f5f6f7;color:var(--ink);text-align:center}
 .uses th,.uses td{text-align:left;padding:6px 8px}.src{color:var(--sub);font-size:12px}
 dl{margin:0 0 18px}dl div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);flex:0 0 64px}dd{margin:0;font-weight:700}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 0;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}tbody th{font-weight:400;color:var(--sub)}
@@ -47,12 +49,13 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
-<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
+<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">지역지구등 지정여부</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">남북 단면</button><button role="tab" data-tab="images">위치도·확인도면</button></nav>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
 <div id="reviewTop" class="rv" hidden><div class="legend" role="group" aria-label="표시 항목"><button type="button" data-key="site" aria-pressed="true"><i class="district" style="--c:#C8102E"></i>대상 대지</button><button type="button" data-key="dims" aria-pressed="true"><i class="" style="--c:#C8102E"></i>치수</button><button type="button" data-key="envelope" aria-pressed="true"><i class="" style="--c:#2E7D32"></i>1층 건축 가능 영역</button><button type="button" data-key="setback" aria-pressed="true"><i class="district" style="--c:#E07B00"></i>건축선</button><button type="button" data-key="around" aria-pressed="true"><i class="" style="--c:#8A8F98"></i>주변 필지</button><button type="button" data-key="buildings" aria-pressed="true"><i class="" style="--c:#DDE1E6"></i>주변 건물</button><span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div></div>
 <div id="review" class="rv" hidden><div class="heights"><div><button type="button" data-key="sun0" aria-pressed="true"><i style="--c:#1F5FBF"></i>일조 1</button><label><input type="number" id="h_0" min="0" step="0.1" value="10" aria-label="일조 1 건축물 높이(m)">m</label><small id="hn_0"></small></div><div><button type="button" data-key="sun1" aria-pressed="true"><i style="--c:#8E24AA"></i>일조 2</button><label><input type="number" id="h_1" min="0" step="0.1" value="17" aria-label="일조 2 건축물 높이(m)">m</label><small id="hn_1"></small></div><div><button type="button" data-key="sun2" aria-pressed="true"><i style="--c:#00838F"></i>일조 3</button><label><input type="number" id="h_2" min="0" step="0.1" value="20" aria-label="일조 3 건축물 높이(m)">m</label><small id="hn_2"></small></div><div><button type="button" data-key="sun3" aria-pressed="true"><i style="--c:#6D4C41"></i>일조 4</button><label><input type="number" id="h_3" min="0" step="0.1" value="25" aria-label="일조 4 건축물 높이(m)">m</label><small id="hn_3"></small></div><div><button type="button" data-key="sun4" aria-pressed="true"><i style="--c:#37474F"></i>일조 5</button><label><input type="number" id="h_4" min="0" step="0.1" value="30" aria-label="일조 5 건축물 높이(m)">m</label><small id="hn_4"></small></div></div>
 </div>
 <div id="zoning" hidden></div>
+<div id="notice" hidden></div>
 <div id="images" hidden><section class="slot" id="placeSlot" tabindex="0"><h2>위치도</h2><p id="placeHelp"></p><img alt="넣은 위치도" hidden><img id="placeRemote" alt="브이월드 지도" hidden></section>
 <section class="slot" id="eumSlot" tabindex="0"><h2>토지이음 확인도면</h2><p>토지이음에서 '도면 크게 보기'를 열고 Win+Shift+S로 캡처한 뒤, 이 칸을 누르고 Ctrl+V로 붙여넣으세요.</p><a id="eumLink" target="_blank" rel="noopener" hidden>이 필지의 토지이음 페이지 열기</a><img alt="넣은 확인도면" hidden></section></div><p id="hint"></p></main>
 <aside><h2>내려받기</h2><div id="out"><button id="ppt" class="main" disabled>PPT 저장</button><button id="dxf" disabled>DXF 저장</button></div><h2>검토 결과</h2><div id="summary"><p style="color:var(--sub)">분석하면 여기에 규모가 나옵니다.</p></div><h2>주의</h2><ul id="cautions"></ul></aside>
@@ -730,7 +733,21 @@ const Zoning = (() => {
     return { official: official.length > 0, list: official.length ? official : m.relations.map(r => ["대지 전체", r.name + (r.label ? ` ${r.label}` : ""), r.rel]) };
   }
   const SITE = "대상 대지";
-  return { SITE, SOURCES, color, feature, relations, map, legend, rows };
+  // 토지이용계획확인서 형식: [국토계획법, 다른 법령, 토지이용규제 기본법 시행령 제9조④ 사항]. 속성조회의 코드가 UQ 로 시작하면 국토계획법으로 본다.
+  function notice(m) {
+    const planning = /(도시지역|관리지역|농림지역|자연환경보전|주거지역|상업지역|공업지역|녹지지역|지구$|지구\(|지구단위|개발제한|시가화|[대중소광]로\d|도로|공원|녹지$|광장|도시계획)/;
+    const put = (rows, name, code, rel) => {
+      const i = /토지거래|건축선|추가기재/.test(name) ? 2 : (code ? /^UQ/.test(code) : planning.test(name)) ? 0 : 1;
+      const text = name + (rel && rel !== "포함" ? `(${rel})` : ""); if (!rows[i].includes(text)) rows[i].push(text);
+    };
+    const official = m.parcels.filter(p => m.uses?.[p.pnu]?.length);
+    if (official.length) return { official: true, tables: official.map(p => { const rows = [[], [], []]; for (const u of m.uses[p.pnu]) put(rows, u.name, u.code, u.rel); return { jibun: p.jibun, rows }; }) };
+    const rows = [[], [], []], other = /(교육환경|국가유산|상수원)/;
+    for (const r of m.relations) put(rows, r.name.replace(/^도시계획시설\((.*)\)$/, "$1") + (r.label ? ` ${r.label}` : ""), other.test(r.name) ? "X" : "UQ", r.rel);
+    return { official: false, tables: [{ jibun: m.parcels.map(p => p.jibun).join(", "), rows }] };
+  }
+  const NOTICE_HEADS = ["「국토의 계획 및 이용에 관한 법률」에 따른 지역·지구등", "다른 법령 등에 따른 지역·지구등", "「토지이용규제 기본법 시행령」 제9조 제4항 각 호에 해당되는 사항"];
+  return { notice, NOTICE_HEADS, SITE, SOURCES, color, feature, relations, map, legend, rows };
 })();
 
 // A3 가로 PPT. 도면은 편집할 수 있는 도형으로, 표준 축척에 맞춰 그린다. 길이 단위는 mm.
@@ -799,10 +816,12 @@ const Deck = (() => {
       text(s, x + 11, y, images.eum ? 82 : 72, 6, l.name, 10);
     });
     text(s, 15, 270, 390, 7, "브이월드 자료로 작성한 참고 도면이며 토지이용계획확인서가 아닙니다.", 11, { color: GRAY });
-    const uses = Zoning.rows(m);
-    for (let i = 0; i < Math.max(1, uses.list.length); i += 20) {
-      s = slide("지역·지구 지정 현황"); table(s, 15, 36, [70, 270, 50], [["필지", "지역·지구 등", "저촉 여부"], ...uses.list.slice(i, i + 20)], 12, 10);
-      text(s, 15, 262, 390, 7, uses.official ? "출처: 브이월드 토지이용계획 속성조회" : "출처: 브이월드 도형 겹침 계산. 다른 법령에 따른 지정 사항은 빠져 있을 수 있습니다.", 11, { color: GRAY });
+    const n9 = Zoning.notice(m), cell = (t, o = {}) => ({ text: t, options: o }), head = (t, o = {}) => cell(t, { fill: { color: "F5F6F7" }, align: "center", ...o }), list = l => cell(l.join(" , ") || "확인된 내용 없음");
+    for (const t of n9.tables) {
+      s = slide(`지역지구등 지정여부 (${t.jibun})`);
+      s.addTable([[head("지역지구등 지정여부", { rowspan: 2 }), head(Zoning.NOTICE_HEADS[0]), list(t.rows[0])], [head(Zoning.NOTICE_HEADS[1]), list(t.rows[1])], [head(Zoning.NOTICE_HEADS[2], { colspan: 2 }), list(t.rows[2])]],
+        { x: IN(15), y: IN(36), w: IN(390), colW: [65, 80, 245].map(IN), rowH: IN(36), fontFace: FONT, fontSize: 13, color: INK, valign: "middle", margin: .1, border: { type: "solid", pt: .75, color: "B9BEC6" } });
+      text(s, 15, 262, 390, 7, n9.official ? "출처: 브이월드 토지이용계획 속성조회. 추가기재 문구와 지정기간은 빠질 수 있습니다." : "출처: 브이월드 도형 겹침 계산. 다른 법령의 지정 사항은 빠져 있을 수 있습니다.", 11, { color: GRAY });
     }
     s = slide("건축선과 정북일조 검토"); const off = m.reviewOff || new Set(); drawing(s, Draw.reviewSheet(m, frame, off), Core.bounds(site.buffer(8)), 15, 34, 265, 232);
     table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ...(m.heights || Draw.SUN).filter((h, i) => h > 0 && !off.has(`sun${i}`)).map(h => [`${h}m`, env.sun ? `${+Seoul.sunDistance(h).toFixed(2)}m` : "-"])], 13, 9);
@@ -865,7 +884,7 @@ const Vworld = (() => {
         const r = await call("ned/data/getLandUseAttr", { pnu, numOfRows: 200, pageNo: 1, key, ...(site ? { domain: site } : {}) });
         const list = r?.landUses?.field;
         if (!list) { const m = r?.response?.error?.text || r?.landUses?.resultMsg; if (m || !r?.landUses) throw new Error(m || "알 수 없는 응답입니다"); return []; }
-        return [].concat(list).map(u => ({ name: u.prposAreaDstrcCodeNm, rel: u.cnflcAtNm || "" })).filter(u => u.name);
+        return [].concat(list).map(u => ({ name: u.prposAreaDstrcCodeNm, code: u.prposAreaDstrcCode || "", rel: u.cnflcAtNm || "" })).filter(u => u.name);
       },
       async features(data, b) {
         const out = [];
@@ -966,13 +985,14 @@ function svg(shapes, b, pick) {
 }
 function draw() {
   document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
-  $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("sheet").hidden = tab === "images" || tab === "zoning";
+  $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("images").hidden = tab !== "images"; $("zoning").hidden = tab !== "zoning"; $("notice").hidden = tab !== "notice"; $("sheet").hidden = ["images", "zoning", "notice"].includes(tab);
   if (!data) return;
-  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
+  const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "대지 안쪽을 지나는 남북 단면입니다. 대지는 평지로 보았습니다.", images: "", notice: "토지이음 확인서 형식으로 정리한 참고 자료입니다. 발급받은 확인서와 대조하세요.", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
   if (tab === "map") {
     const f = Core.box(view), m = { around: data.all.filter(p => !data.chosen.has(p.pnu)), parcels: data.all.filter(p => data.chosen.has(p.pnu)), buildings: data.buildings };
     $("sheet").innerHTML = svg([...Draw.ground(m, f), ...(model ? Draw.outline("SITE", model.site) : [])], view, data.all.filter(p => p.jimok !== "도" && p.geom.intersects(f)));
   } else if (tab === "zoning") zoningView();
+  else if (tab === "notice") noticeView();
   else if (!model) $("sheet").innerHTML = "";
   else if (tab === "review") {
     model.heights = heights();
@@ -982,9 +1002,19 @@ function draw() {
   }
   else if (tab === "section") { const s = Draw.section(model); $("sheet").innerHTML = svg(s.shapes, s.bounds); }
 }
+const eumLinks = m => demo ? "" : m.parcels.map(p => `<a target="_blank" rel="noopener" href="https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?mode=search&isNoScr=script&pnu=${encodeURIComponent(p.pnu)}">${esc(p.jibun)} 토지이음에서 대조</a>`).join(" · ");
+function noticeView() {
+  if (!model) { $("notice").innerHTML = ""; return; }
+  const n = Zoning.notice(model), cell = list => list.map(esc).join(" , ") || "확인된 내용 없음";
+  $("notice").innerHTML = n.tables.map(t => `<h2>${esc(t.jibun)}</h2><table><colgroup><col style="width:17%"><col style="width:20%"><col></colgroup><tbody>
+  <tr><th rowspan="2" scope="rowgroup">지역지구등 지정여부</th><th scope="row">${Zoning.NOTICE_HEADS[0]}</th><td>${cell(t.rows[0])}</td></tr>
+  <tr><th scope="row">${Zoning.NOTICE_HEADS[1]}</th><td>${cell(t.rows[1])}</td></tr>
+  <tr><th colspan="2" scope="row">${Zoning.NOTICE_HEADS[2]}</th><td>${cell(t.rows[2])}</td></tr></tbody></table>`).join("") +
+    `<p class="src">${n.official ? "출처: 브이월드 토지이용계획 속성조회. 확인서의 추가기재 문구와 지정기간은 나오지 않을 수 있습니다." : "출처: 브이월드 도형을 대지와 겹쳐 계산한 결과입니다. 다른 법령의 지정 사항과 셋째 줄은 대부분 빠져 있으니 토지이음에서 확인하세요."}${model.useError ? ` (속성조회 실패: ${esc(model.useError)})` : ""}</p><p>${eumLinks(model)}</p>`;
+}
 function zoningView() {
   if (!model) { $("zoning").innerHTML = ""; return; }
-  const f = Core.box(view), r = Zoning.rows(model), eum = !demo && model.parcels.map(p => `<a target="_blank" rel="noopener" href="https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?mode=search&isNoScr=script&pnu=${encodeURIComponent(p.pnu)}">${esc(p.jibun)} 토지이음에서 대조</a>`).join(" · ");
+  const f = Core.box(view), r = Zoning.rows(model), eum = eumLinks(model);
   const items = [...Zoning.legend(model, f), { name: Zoning.SITE, cls: "district", color: "C8102E" }], top = $("zoning").scrollTop;
   $("zoning").innerHTML = `<div class="zmap">${svg([...Zoning.map(model, f, hidden), ...(hidden.has(Zoning.SITE) ? [] : Draw.outline("SITE", model.site))], view)}</div>
   <div class="legend" role="group" aria-label="범례">${items.map(l => `<button type="button" data-name="${esc(l.name)}" aria-pressed="${!hidden.has(l.name)}"><i class="${l.cls}" style="--c:#${l.color}"></i>${esc(l.name)}</button>`).join("")}<span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div>
