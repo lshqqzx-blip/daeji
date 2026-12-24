@@ -518,7 +518,7 @@ const Core = (() => {
   function parcel(f) {
     const p = f.properties || {}, text = String(p.jibun || "").trim();
     const jimok = /\D$/.test(text) ? text.slice(-1) : "";
-    return { geom: read(f.geometry), pnu: String(p.pnu || ""), jibun: (jimok ? text.slice(0, -1) : text).trim(), jimok, price: Number(p.jiga) || 0 };
+    return { geom: read(f.geometry), pnu: String(p.pnu || ""), addr: String(p.addr || "").trim(), jibun: (jimok ? text.slice(0, -1) : text).trim(), jimok, price: Number(p.jiga) || 0 };
   }
   function merge(list) {
     // 연속지적도는 이웃 필지 사이에 미세한 틈이 있어 2cm를 메워 합친다.
@@ -970,27 +970,35 @@ function expand(text) { // "서울특별시 강남구 도곡동 544-5, 544-6" �
   if (!p.length) throw new Error("지번을 입력하세요.");
   const head = p[0].slice(0, p[0].lastIndexOf(" ") + 1);
   if (!head) throw new Error("시·구·동까지 함께 입력하세요. 예: 서울특별시 강남구 도곡동 544-5");
-  return p.map((s, i) => i && !s.includes(" ") ? head + s : s);
+  return p.map((s, i) => i && !s.includes(" ") && !/(로|길)\s$/.test(head) ? head + s : s);
 }
 async function collect(api, addresses, radius) {
   const notes = [], found = [];
-  for (const a of addresses) found.push({ a, ...await api.geocode(a) });
+  for (const a of addresses.filter(a => a.includes(" "))) found.push({ a, ...await api.geocode(a) });
   const area = Core.union(found.map(p => Core.point(p.x, p.y).buffer(radius + 80))), b = Core.bounds(area);
   const all = (await api.features("LP_PA_CBND_BUBUN", b)).map(Core.parcel), lots = all.filter(p => p.jimok !== "도"), chosen = new Set();
   if (!lots.length) throw new Error("주변 필지를 찾지 못했습니다.");
+  const inputPnus = [];
   for (const f of found) {
     const pt = Core.point(f.x, f.y), hit = lots.reduce((m, p) => p.geom.distance(pt) < m.geom.distance(pt) ? p : m);
     if (hit.geom.distance(pt) > 20) throw new Error(`${f.a} 위치에서 필지를 찾지 못했습니다.`);
     const want = f.a.match(/\d+(-\d+)?$/)?.[0];
     if (f.type === "PARCEL" && want && want !== hit.jibun.replace(/^산/, "")) notes.push(`${f.a}를 조회했지만 지적도에는 ${hit.jibun}로 나옵니다. 지도에서 대상 필지를 확인하세요.`);
     if (f.type === "ROAD") notes.push(`도로명주소 '${f.a}'는 ${hit.jibun} 필지로 판단했습니다. 맞는지 확인하세요.`);
-    chosen.add(hit.pnu);
+    chosen.add(hit.pnu); inputPnus.push(hit.pnu);
+  }
+  // 번지만 적은 칸은 첫 필지와 같은 동에서 찾는다.
+  const first = all.find(p => p.pnu === inputPnus[0]);
+  for (const n of addresses.filter(a => !a.includes(" "))) {
+    const hit = lots.find(p => p.jibun === n && first && p.pnu.slice(0, 10) === first.pnu.slice(0, 10));
+    if (hit) chosen.add(hit.pnu); else notes.push(`지번 ${n}을 주변에서 찾지 못했습니다. 지도에서 직접 고르세요.`);
+    inputPnus.splice(addresses.indexOf(n), 0, hit?.pnu || "");
   }
   const failed = [], opt = async (name, id) => { try { return await api.features(id, b); } catch (e) { failed.push(name); return []; } };
   const [bld, ...ov] = await Promise.all([opt("건물", "LT_C_SPBD"), ...Zoning.SOURCES.map(([id, name]) => opt(name, id))]);
   if (failed.length) notes.push(`다음 자료는 받지 못했습니다: ${failed.join(", ")}. 토지이음에서 확인하세요.`);
   const zones = Zoning.SOURCES.flatMap((src, i) => ov[i].map(f => Zoning.feature(f, src)).filter(Boolean));
-  return { all, chosen, zones, buildings: bld.map(f => Core.read(f.geometry)), notes, uses: {} };
+  return { inputPnus, all, chosen, zones, buildings: bld.map(f => Core.read(f.geometry)), notes, uses: {} };
 }
 function analyse(data, rules, radius, use = { auto: false, address: null, use: "" }) {
   const parcels = data.all.filter(p => data.chosen.has(p.pnu));
@@ -1038,6 +1046,17 @@ function addLot(value = "") {
   row.querySelector("input").value = value;
   row.querySelector("button").addEventListener("click", () => { row.remove(); save(); });
   $("extra").append(row); return row.querySelector("input");
+}
+// 지도에서 고르거나 뺀 필지를 지번 입력칸에도 반영한다.
+function syncLot(pnu, added) {
+  const inputs = lotInputs(), own = inputs.find(i => i.dataset.pnu === pnu);
+  if (added) {
+    if (own) return;
+    const p = data.all.find(x => x.pnu === pnu), head = data.all.find(x => data.chosen.has(x.pnu) && x.addr)?.addr.replace(/\s*\S+$/, "");
+    addLot(p.addr || [head, p.jibun].filter(Boolean).join(" ")).dataset.pnu = pnu;
+  } else if (own && own !== $("addr")) own.parentElement.remove();
+  else if (own && inputs[1]) { own.value = inputs[1].value; own.dataset.pnu = inputs[1].dataset.pnu || ""; inputs[1].parentElement.remove(); }
+  save();
 }
 // 저장해 둔 "A, B" 형태의 지번은 입력칸마다 나눠 넣는다.
 function setAddr(text) { const [first = "", ...rest] = text.split(",").map(s => s.trim()).filter(Boolean); $("addr").value = first; $("extra").innerHTML = ""; rest.forEach(addLot); }
@@ -1136,8 +1155,8 @@ async function run(ev) {
   const key = $("key").value.trim(); if (!key) { $("setup").open = true; $("key").focus(); return say("브이월드 인증키를 먼저 넣어주세요.", "bad"); }
   save(); $("go").disabled = true;
   try {
-    rules(); const list = expand(addrText()), api = Vworld.client(key, $("domain").value.trim());
-    say("필지와 지역·지구 자료를 받는 중입니다."); show(await collect(api, list, radius()), false); loadUses();
+    rules(); setAddr(addrText()); const list = expand(addrText()), api = Vworld.client(key, $("domain").value.trim());
+    say("필지와 지역·지구 자료를 받는 중입니다."); const got = await collect(api, list, radius()); lotInputs().forEach((el, i) => el.dataset.pnu = got.inputPnus[i] || ""); show(got, false); loadUses();
     try { const p = await api.geocode(list[0], "EPSG:4326"); await placeMap(api.mapUrl(p, 17, "GRAPHIC")); } catch (e) { $("placeHelp").textContent = "지도 이미지를 받지 못했습니다. 지도를 캡처해 붙여넣으세요."; }
   } catch (e) { say(e.message, "bad"); } finally { $("go").disabled = false; }
 }
@@ -1170,7 +1189,7 @@ $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
 $("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, images, hidden, reviewOff, heights: heights() }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
-const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); update(); slots(); loadUses(); };
+const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); if (!demo) syncLot(id, data.chosen.has(id)); update(); slots(); loadUses(); };
 $("sheet").addEventListener("click", e => { const p = e.target.closest(".lot"); if (p) toggle(p); });
 $("sheet").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".lot")) { e.preventDefault(); const id = e.target.dataset.pnu; toggle(e.target); document.querySelector(`.lot[data-pnu="${CSS.escape(id)}"]`)?.focus(); } });
 $("zoning").addEventListener("click", e => {
@@ -1191,6 +1210,7 @@ document.querySelectorAll(".rv").forEach(el => el.addEventListener("click", e =>
   draw();
 }));
 $("review").addEventListener("input", () => { draw(); save(); });
+$("form").addEventListener("input", e => { if (e.target.dataset.pnu) e.target.dataset.pnu = ""; });
 $("addLot").addEventListener("click", () => addLot().focus());
 useBox($("use"), $("useList"));
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
