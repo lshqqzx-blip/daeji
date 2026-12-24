@@ -884,7 +884,49 @@ const Terrain = (() => {
     const [p, q, s, t] = await Promise.all([pixel(i, j), pixel(i + 1, j), pixel(i, j + 1), pixel(i + 1, j + 1)]);
     return p * (1 - a) * (1 - b) + q * a * (1 - b) + s * (1 - a) * b + t * a * b;
   }
-  return { lonLat, height };
+  // 브이월드 WebGL 3D지도 API(3.0, Cesium 기반)의 지형에서 높이를 읽는다.
+  // 로더가 document.write 를 써서, 화면 밖 iframe 안에서 띄우고 값만 받은 뒤 없앤다.
+  function probe(cfg) { // iframe 안에서 실행된다
+    const send = m => parent.postMessage({ terrain: cfg.id, ...m }, "*"), wait = ms => new Promise(r => setTimeout(r, ms));
+    const limit = (p, ms) => Promise.race([p, wait(ms).then(() => { throw new Error("시간 초과"); })]);
+    let started = false;
+    async function read() {
+      if (started) return; started = true;
+      const C = window.Cesium, viewer = window.ws3d.viewer, at = () => cfg.points.map(([lon, lat]) => C.Cartographic.fromDegrees(lon, lat));
+      const good = list => list.every(h => Number.isFinite(h) && Math.abs(h) > .001);
+      for (let i = 0; i < 40 && (!viewer.terrainProvider || (C.EllipsoidTerrainProvider && viewer.terrainProvider instanceof C.EllipsoidTerrainProvider)); i++) await wait(250);
+      for (const sample of [p => C.sampleTerrainMostDetailed(viewer.terrainProvider, p), p => C.sampleTerrain(viewer.terrainProvider, 15, p)]) {
+        try { const h = (await limit(sample(at()), 6000)).map(c => c.height); if (good(h)) return send({ heights: h }); } catch { /* 다음 방법 */ }
+      }
+      for (let i = 0; i < 20; i++) { await wait(500); const h = at().map(c => viewer.scene.globe.getHeight(c)); if (i > 6 && good(h)) return send({ heights: h }); }
+      send({ error: "3D 지도에서 높이를 읽지 못했습니다." });
+    }
+    if (!window.vw?.Map) return send({ error: "3D 지도 API를 불러오지 못했습니다. 인증키에 3D지도 API가 포함돼 있는지 확인하세요." });
+    try {
+      const vw = window.vw, [lon, lat] = cfg.points[0], map = new vw.Map();
+      vw.ws3dInitCallBack = read;
+      map.setOption({ mapId: "vmap", initPosition: new vw.CameraPosition(new vw.CoordZ(lon, lat, 800), new vw.Direction(0, -90, 0)), logo: false, navigation: false });
+      map.start();
+      const timer = setInterval(() => { if (window.ws3d?.viewer) { clearInterval(timer); setTimeout(read, 1500); } }, 300);
+    } catch (e) { send({ error: `3D 지도를 시작하지 못했습니다. ${e.message}` }); }
+  }
+  let serial = 0;
+  function vworldHeights(points, key, domain) {
+    return new Promise((ok, no) => {
+      const id = ++serial, frame = document.createElement("iframe");
+      const q = new URLSearchParams({ version: "3.0", apiKey: key, ...(domain ? { domain } : {}) });
+      const cfg = JSON.stringify({ id, points: points.map(p => lonLat(...p)) }).replace(/</g, "\\u003c");
+      const done = (f, v) => { clearTimeout(timer); removeEventListener("message", on); frame.remove(); f(v); };
+      const on = e => { if (e.source !== frame.contentWindow || e.data?.terrain !== id) return; e.data.heights ? done(ok, e.data.heights) : done(no, new Error(e.data.error)); };
+      const timer = setTimeout(() => done(no, new Error("3D 지도가 40초 안에 응답하지 않았습니다.")), 40000);
+      addEventListener("message", on);
+      frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1; frame.style.cssText = "position:fixed;left:-9999px;top:0;width:420px;height:320px;border:0";
+      const tag = "script";
+      frame.srcdoc = `<!DOCTYPE html><meta charset="utf-8"><meta name="referrer" content="origin"><div id="vmap" style="width:400px;height:300px"></div><${tag} src="https://map.vworld.kr/js/webglMapInit.js.do?${q.toString().replace(/&/g, "&amp;")}"></${tag}><${tag}>(${probe})(${cfg})</${tag}>`;
+      document.body.append(frame);
+    });
+  }
+  return { lonLat, height, vworldHeights };
 })();
 
 // A3 가로 PPT. 도면은 편집할 수 있는 도형으로, 표준 축척에 맞춰 그린다. 길이 단위는 mm.
@@ -963,7 +1005,7 @@ const Deck = (() => {
     s = slide("건축선과 정북일조 검토"); const off = m.reviewOff || new Set(); drawing(s, Draw.reviewSheet(m, frame, off), Core.bounds(site.buffer(8)), 15, 34, 265, 232);
     table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ...(m.heights || Draw.SUN).filter((h, i) => h > 0 && !off.has(`sun${i}`)).map(h => [`${h}m`, env.sun ? `${+Seoul.sunDistance(h).toFixed(2)}m` : "-"])], 13, 9);
     rows(s, 295, 98, 110, 120, [`정북일조: ${env.sun ? "적용" : "적용하지 않음"}`, "도로는 건너편 대지경계선까지의 거리로 계산했습니다.", env.setback.isEmpty() ? "건축선 후퇴: 해당 도로 없음" : `건축선: 폭 ${r.roadWidth}m 이상 도로에서 ${r.setback}m 후퇴`, "녹색은 1층, 색 점선은 표의 높이에서의 일조 제한선입니다."], 13);
-    const levelNote = m.levelSource === "ref" ? "대지 레벨: 위성 지형자료 참고값(오차 수 m). 측량으로 확인 필요" : m.levelSource === "input" ? "대지 레벨: 입력값" : "대지 레벨 미입력(평지로 표시)";
+    const levelNote = m.levelSource === "v3d" ? "대지 레벨: 브이월드 3D 지형 참고값. 측량으로 확인 필요" : m.levelSource === "ref" ? "대지 레벨: 위성 지형자료 참고값(오차 수 m). 측량으로 확인 필요" : m.levelSource === "input" ? "대지 레벨: 입력값" : "대지 레벨 미입력(평지로 표시)";
     s = slide("대지 단면(남북)과 층별 규모"); const c = Draw.section(m); drawing(s, c.shapes, c.bounds, 15, 34, 230, 225, false); text(s, 15, 270, 230, 7, levelNote, 11, { color: GRAY });
     const n = Math.max(base.length, full.length), t = [["층", "바닥 높이", `용적률 ${r.far}%`, `완화 ${r.far2}%`]];
     for (let i = n - 1; i >= 0; i--) t.push([`${i + 1}층`, `${nf(i ? (full.length > i ? full : base)[i - 1].top : 0)}m`, ...[base, full].map(f => f[i] ? `${nf(f[i].area)}㎡` : "-")]);
@@ -1103,6 +1145,7 @@ const hidden = new Set(), reviewOff = new Set(); // 끈 범례 이름, 건축선
 let sectionDir = "ns", levelSource = "";
 const levels = () => Object.fromEntries(["s", "n", "w", "e"].map(k => [k, parseFloat($(`z_${k}`).value)]));
 const LEVEL_NOTE = { "": "현황측량이나 수치지형도의 값을 넣으세요. 남북은 남측·북측, 동서는 서측·동측을 씁니다.", input: "입력한 레벨로 표시합니다. 일조와 규모 계산은 평지 기준 그대로입니다.",
+  v3d: "브이월드 3D지도 지형에서 읽은 참고값입니다. 측량값이 아니므로 설계에는 현황측량 값을 넣으세요.",
   ref: "참고값입니다. 위성 지형자료(약 30m 해상도)라 주변 건물의 영향과 수 m의 오차가 있을 수 있습니다. 설계에는 측량값을 넣으세요." };
 const heights = () => [0, 1, 2, 3, 4].map(i => { const v = parseFloat($(`h_${i}`).value); return v > 0 ? v : null; });
 let data = null, model = null, demo = false, tab = "map", images = {}, view = null;
@@ -1301,11 +1344,15 @@ $("terrain").addEventListener("click", async e => {
   const dir = e.target.closest("[data-dir]")?.dataset.dir;
   if (dir) { sectionDir = dir; return draw(); }
   if (e.target.id !== "fetchLevels" || !model) return;
-  const site = model.site, btn = e.target; btn.disabled = true; $("levelNote").textContent = "지형 자료를 받는 중입니다.";
+  const site = model.site, btn = e.target; btn.disabled = true; $("levelNote").textContent = "브이월드 3D 지형을 받는 중입니다. 최대 40초 걸립니다.";
   try {
-    const points = [...Draw.sectionEnds(site, "ns"), ...Draw.sectionEnds(site, "ew")], z = await Promise.all(points.map(Terrain.height));
+    const points = [...Draw.sectionEnds(site, "ns"), ...Draw.sectionEnds(site, "ew")], key = $("key").value.trim();
+    let z, source = "v3d", why = "";
+    try { if (!key) throw new Error("브이월드 인증키가 없습니다."); z = await Terrain.vworldHeights(points, key, $("domain").value.trim() || (/^https?:/.test(location.protocol) ? location.origin : "")); }
+    catch (err) { why = err.message; source = "ref"; z = await Promise.all(points.map(Terrain.height)); }
     if (model?.site !== site) return;
-    ["s", "n", "w", "e"].forEach((k, i) => $(`z_${k}`).value = z[i].toFixed(1)); levelSource = "ref"; draw();
+    ["s", "n", "w", "e"].forEach((k, i) => $(`z_${k}`).value = z[i].toFixed(1)); levelSource = source; draw();
+    if (why) $("levelNote").textContent += ` (브이월드 3D 지형 실패: ${why})`;
   } catch (err) { $("levelNote").textContent = `${err.message} 값을 직접 넣어주세요.`; }
   finally { btn.disabled = false; }
 });
