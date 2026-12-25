@@ -805,7 +805,9 @@ const Zoning = (() => {
     ["중심상업", "F48A8A"], ["일반상업", "F8A5A5"], ["근린상업", "FBC1C1"], ["유통상업", "F7B2C8"], ["전용공업", "C3A1DE"], ["일반공업", "D3B8E8"], ["준공업", "E3D0F2"],
     ["보전녹지", "8FCB8F"], ["생산녹지", "B4DC9C"], ["자연녹지", "D3EDBE"], ["보전관리", "B9D7C3"], ["생산관리", "D5E3B5"], ["계획관리", "F0E2C0"], ["농림", "C9DF8A"], ["자연환경", "9FD3C7"]];
   const LINE = { 지구단위계획구역: "D0006F", 고도지구: "7A4B00", 경관지구: "00796B", 개발제한구역: "1B5E20", 교육환경보호구역: "6A1B9A", "국가유산 지정·보호구역": "8D4A2B", 방화지구: "D84315" };
-  const color = z => z.cls === "zone" ? (FILL.find(([w]) => z.name.startsWith(w)) || [0, "E4E4E4"])[1] : z.cls === "facility" ? (z.kind === "도로" ? "C9CED6" : "A9D3E8") : LINE[z.name] || "A64D79";
+  // 녹지·공원 계통은 시설과 구역 모두 녹색으로 칠한다.
+  const GREEN = /녹지|공원/;
+  const color = z => z.cls === "zone" ? (FILL.find(([w]) => z.name.startsWith(w)) || [0, "E4E4E4"])[1] : z.cls === "facility" ? (GREEN.test(z.name) ? "A5D6A7" : z.kind === "도로" ? "C9CED6" : "A9D3E8") : LINE[z.name] || (GREEN.test(z.name) ? "2E7D32" : "A64D79");
 
   function feature(f, [, kind, cls]) {
     const p = f.properties || {};
