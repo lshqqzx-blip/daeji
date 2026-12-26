@@ -613,7 +613,7 @@ const Core = (() => {
 // 도면 요소를 한 번 만들어 화면, DXF, PPT에 함께 쓴다.
 const LAYERS = { // CAD 색번호, 선색, 선굵기(pt), 점선
   CADA: [8, "8A8F98", .5], ROAD: [9, "B9BEC6", .5], BLDG: [252, "A9AFB8", .5], ZONE: [6, "A64D79", 1], FACIL: [4, "7C8794", .5], DIST: [6, "A64D79", 1.5, 1],
-  SITE: [1, "C8102E", 2.25], GROUND: [32, "795548", 2], DATUM: [9, "795548", .75, 1], NEIGHBOR: [8, "7B828C", 1], CUT: [1, "D32F2F", 1.5, 1], LEVEL: [5, "0D47A1", .75], LOC: [7, "8A8F98", .5], SETBACK: [30, "E07B00", 1.25, 1], SUN: [5, "1F5FBF", 1, 1],
+  SITE: [1, "C8102E", 2.25], GROUND: [32, "795548", 2], DATUM: [9, "795548", .75, 1], NEIGHBOR: [8, "7B828C", 1], CUT: [1, "D32F2F", 1.5, 1], LEVEL: [5, "0D47A1", .75], LOC: [7, "8A8F98", .5], HATCH: [8, "8A8F98", .5], SETBACK: [30, "E07B00", 1.25, 1], SUN: [5, "1F5FBF", 1, 1],
   SUN1: [5, "1F5FBF", 1.25, 1], SUN2: [6, "8E24AA", 1.25, 1], SUN3: [4, "00838F", 1.25, 1], SUN4: [34, "6D4C41", 1.25, 1], SUN5: [8, "37474F", 1.25, 1],
   ENVELOPE: [3, "2E7D32", 1.5], JIBUN: [7, "4A4F57", .5], DIM: [2, "C8102E", .5],
 };
@@ -776,10 +776,11 @@ const Dxf = (() => {
     for (const [k, v] of Object.entries(LAYERS)) g(0, "LAYER", 2, k, 70, 0, 62, v[0], 6, v[3] ? "DASHED" : "CONTINUOUS");
     g(0, "ENDTAB", 0, "TABLE", 2, "STYLE", 70, 1, 0, "STYLE", 2, "KOREAN", 70, 0, 40, 0, 41, 1, 50, 0, 71, 0, 42, 1, 3, "malgun.ttf", 4, "", 0, "ENDTAB", 0, "ENDSEC", 0, "SECTION", 2, "ENTITIES");
     for (const s of shapes) {
+      const tint = s.aci ? [62, s.aci] : [];
       if (s.text != null) g(0, "TEXT", 8, s.layer, 10, n(s.at[0]), 20, n(s.at[1]), 30, 0, 40, s.size, 1, s.text, 50, n(s.angle || 0), 7, "KOREAN", 72, 1, 11, n(s.at[0]), 21, n(s.at[1]), 31, 0, 73, 2);
       else {
-        g(0, "POLYLINE", 8, s.layer, 66, 1, 10, 0, 20, 0, 30, 0, 70, s.closed ? 1 : 0);
-        for (const p of s.closed ? s.pts.slice(0, -1) : s.pts) g(0, "VERTEX", 8, s.layer, 10, n(p[0]), 20, n(p[1]), 30, 0);
+        g(0, "POLYLINE", 8, s.layer, ...tint, 66, 1, 10, 0, 20, 0, 30, 0, 70, s.closed ? 1 : 0);
+        for (const p of s.closed ? s.pts.slice(0, -1) : s.pts) g(0, "VERTEX", 8, s.layer, ...tint, 10, n(p[0]), 20, n(p[1]), 30, 0);
         g(0, "SEQEND", 8, s.layer);
       }
     }
@@ -789,7 +790,8 @@ const Dxf = (() => {
   return { write };
 })();
 
-// 토지이음 지도처럼 보이도록 지역·지구를 색으로 나타낸다. 색은 눈에 익은 계열을 따랐을 뿐 공식 색상표는 아니다.
+// 지역·지구의 색과 무늬는 국토부 「도시·군관리계획 조서 및 도면 작성지침」의 AutoCAD 색번호를 따른다.
+// 지침에는 RGB 값이 없어 화면과 PPT는 AutoCAD 색상표의 값을 쓴다. 지침에 없는 항목은 임의 색이며 listed=false 로 표시한다.
 const Zoning = (() => {
   // [브이월드 레이어, 이름, 종류]. zone 은 용도지역(면 채움), district 는 지구·구역(점선), facility 는 도시계획시설.
   const SOURCES = [
@@ -801,14 +803,54 @@ const Zoning = (() => {
     ["LT_C_UPISUQ151", "도로", "facility"], ["LT_C_UPISUQ152", "교통시설", "facility"], ["LT_C_UPISUQ153", "공간시설", "facility"], ["LT_C_UPISUQ154", "유통·공급시설", "facility"],
     ["LT_C_UPISUQ155", "공공·문화체육시설", "facility"], ["LT_C_UPISUQ156", "방재시설", "facility"], ["LT_C_UPISUQ159", "기타 기반시설", "facility"],
   ];
-  const FILL = [["제1종전용주거", "FFFBD1"], ["제2종전용주거", "FFF6B0"], ["제1종일반주거", "FFF29A"], ["제2종일반주거", "FFE57A"], ["제3종일반주거", "FFD454"], ["준주거", "FFBC66"],
-    ["중심상업", "F48A8A"], ["일반상업", "F8A5A5"], ["근린상업", "FBC1C1"], ["유통상업", "F7B2C8"], ["전용공업", "C3A1DE"], ["일반공업", "D3B8E8"], ["준공업", "E3D0F2"],
-    ["보전녹지", "8FCB8F"], ["생산녹지", "B4DC9C"], ["자연녹지", "D3EDBE"], ["보전관리", "B9D7C3"], ["생산관리", "D5E3B5"], ["계획관리", "F0E2C0"], ["농림", "C9DF8A"], ["자연환경", "9FD3C7"]];
-  const LINE = { 지구단위계획구역: "D0006F", 고도지구: "7A4B00", 경관지구: "00796B", 개발제한구역: "1B5E20", 교육환경보호구역: "6A1B9A", "국가유산 지정·보호구역": "8D4A2B", 방화지구: "D84315" };
-  // 녹지·공원 계통은 시설과 구역 모두 녹색으로 칠한다.
-  const GREEN = /녹지|공원/;
-  const color = z => z.cls === "zone" ? (FILL.find(([w]) => z.name.startsWith(w)) || [0, "E4E4E4"])[1] : z.cls === "facility" ? (GREEN.test(z.name) ? "A5D6A7" : z.kind === "도로" ? "C9CED6" : "A9D3E8") : LINE[z.name] || (GREEN.test(z.name) ? "2E7D32" : "A64D79");
-
+  const ACI = { 1: "FF0000", 2: "FFFF00", 3: "00FF00", 5: "0000FF", 8: "808080", 31: "FFBF7F", 40: "FFBF00", 51: "FFFF7F", 71: "BFFF7F", 82: "29A500", 131: "7FFFFF", 191: "BF7FFF", 231: "FF7FBF" };
+  // [이름 앞부분, 바탕색, 무늬, 무늬색]
+  const ZONES = [["제1종전용주거", 51, "dot", 1], ["제2종전용주거", 2, "dot", 1], ["제1종일반주거", 51], ["제2종일반주거", 2], ["제3종일반주거", 40], ["준주거", 2, "diag", 1],
+    ["중심상업", 231, "dot", 1], ["일반상업", 231], ["근린상업", 231, "diag", 1], ["유통상업", 231], ["전용공업", 191, "dot", 5], ["일반공업", 191], ["준공업", 191, "diag", 1],
+    ["보전녹지", 71, "dot", 3], ["생산녹지", 71, "diag", 3], ["자연녹지", 71], ["보전관리", 71, "dot", 1], ["생산관리", 71, "diag", 1], ["계획관리", 0, "diag", 1], ["관리지역", 0], ["농림", 71, "diag", 3], ["자연환경", 131, "dot", 3]];
+  // [이름, 바탕색, 무늬, 무늬색, 선색]
+  const DISTRICTS = [[/지구단위/, 0, null, 0, 1], [/개발제한/, 131], [/도시자연공원/, 82, "diag", 1], [/경관/, 0, "diag", 31, 31], [/고도/, 0, null, 0, 5], [/방화/, 0, null, 0, 1], [/방재/, 0, null, 0, 3],
+    [/개발진흥/, 0, null, 0, 1], [/취락/, 0, null, 0, 1], [/특정용도|복합용도/, 0, null, 0, 5], [/보호지구/, 0, null, 0, 3], [/공원/, 82, null, 0, 82], [/녹지/, 71, "diag", 3, 3]];
+  const FACILITIES = [[/광로|대로/, 0, null, 0, 1], [/중로|소로/, 0, null, 0, 5], [/녹지/, 71, "diag", 3, 3], [/유원지|체육/, 71, "dot", 3, 1], [/공원|광장/, 82, null, 0, 82], [/학교|유치원/, 0, "diag", 5, 1], [/유통업무/, 231, "dot", 1, 1]];
+  function style(z) {
+    const make = (fill, type, hc, line, listed = true) => ({ fill: fill ? ACI[fill] : null, hatch: type ? { type, color: ACI[hc], aci: hc } : null, line: ACI[line], aci: { fill, line }, listed });
+    if (z.cls === "zone") { const r = ZONES.find(([w]) => z.name.startsWith(w)); return r ? make(r[1], r[2], r[3], 8) : make(0, null, 0, 8, false); }
+    const r = (z.cls === "facility" ? FACILITIES : DISTRICTS).find(([re]) => re.test(z.name) || (z.cls === "facility" && re.test(z.label || "")));
+    if (r) return make(r[1], r[2], r[3], r[4] ?? 8);
+    // 지침이 '빨간 글자와 빨간 경계'로만 정한 공공·기타 시설. 폭을 알 수 없는 도로와 다른 법령의 구역은 지침에 없다.
+    if (z.cls === "facility") return make(0, null, 0, 1, !/도로/.test(z.name));
+    return { fill: null, hatch: null, line: "A64D79", aci: { fill: 0, line: 6 }, listed: false };
+  }
+  const color = z => { const t = style(z); return z.cls === "district" ? (t.fill && !t.aci.line ? t.fill : t.aci.line === 8 ? t.fill || t.line : t.line) : t.fill || (t.hatch && z.cls === "zone" ? t.hatch.color : t.line); };
+  // 무늬를 선과 작은 원으로 만든다. 화면, PPT, DXF에 같은 도형을 쓴다.
+  function hatch(g, h, step) {
+    const out = [], e = g.getEnvelopeInternal(), x0 = e.getMinX(), x1 = e.getMaxX(), y0 = e.getMinY(), y1 = e.getMaxY(), base = { layer: "HATCH", color: h.color, aci: h.aci };
+    if (h.type === "diag") {
+      const d = step * Math.SQRT2;
+      for (let c = Math.ceil((x0 + y0) / d) * d; c < x1 + y1; c += d) for (const q of Core.strings(Core.line([[c - y1, y1], [c - y0, y0]]).intersection(g))) if (q.getLength() > step / 4) out.push({ ...base, pts: Core.pts(q) });
+    } else {
+      const d = step * 1.8, r = step / 4;
+      for (let x = Math.ceil(x0 / d) * d; x < x1; x += d) for (let y = Math.ceil(y0 / d) * d; y < y1; y += d) {
+        const pts = Array.from({ length: 9 }, (_, i) => [x + r * Math.cos(i * Math.PI / 4), y + r * Math.sin(i * Math.PI / 4)]); pts[8] = pts[0];
+        if (g.contains(Core.poly(pts))) out.push({ ...base, pts, closed: true });
+      }
+    }
+    return out;
+  }
+  function paint(z, g, step) {
+    const t = style(z), layer = { zone: "ZONE", district: "DIST", facility: "FACIL" }[z.cls];
+    const out = Draw.outline(layer, g, t.fill).map(s => ({ ...s, color: t.line, aci: t.aci.line === 8 && t.aci.fill ? t.aci.fill : t.aci.line }));
+    if (t.hatch) out.push(...hatch(g, t.hatch, step));
+    return out;
+  }
+  const stepOf = frame => { const e = frame.getEnvelopeInternal(); return Math.max(e.getWidth(), e.getHeight()) / 80; };
+  const cad = (m, frame) => m.zones.flatMap(z => paint(z, z.geom.intersection(frame), stepOf(frame)));
+  // 화면 범례의 견본
+  function swatch(l) {
+    const t = l.style, bg = t.fill ? "#" + t.fill : "#fff", h = t.hatch;
+    const image = !h ? "" : h.type === "diag" ? `repeating-linear-gradient(45deg,transparent 0 3px,#${h.color} 3px 4px),` : `radial-gradient(circle,#${h.color} 1.2px,transparent 1.6px) 0 0/6px 6px,`;
+    return l.cls === "district" && !t.fill && !h ? `background:none;border:2px dashed #${t.line}` : `background:${image}${bg};border:${l.cls === "zone" ? "1px solid #8a8f98" : `2px ${l.cls === "district" ? "dashed" : "solid"} #${t.line}`}`;
+  }
   function feature(f, [, kind, cls]) {
     const p = f.properties || {};
     let name = p.uname || kind;
@@ -828,17 +870,17 @@ const Zoning = (() => {
   }
   const visible = (zones, frame) => zones.map(z => ({ z, g: z.geom.intersection(frame) })).filter(v => v.g.getArea() > 1).sort((a, b) => b.g.getArea() - a.g.getArea());
   function map(m, frame, off = new Set()) {
-    const v = visible(m.zones, frame).filter(x => !off.has(x.z.name)), out = [], lots = [...m.around, ...m.parcels];
-    for (const cls of ["zone", "facility"]) for (const { z, g } of v.filter(x => x.z.cls === cls)) out.push(...Draw.outline(cls === "zone" ? "ZONE" : "FACIL", g, color(z)));
+    const v = visible(m.zones, frame).filter(x => !off.has(x.z.name)), out = [], lots = [...m.around, ...m.parcels], step = stepOf(frame);
+    for (const cls of ["zone", "facility"]) for (const { z, g } of v.filter(x => x.z.cls === cls)) out.push(...paint(z, g, step));
     for (const p of lots) out.push(...Draw.outline("CADA", p.geom.intersection(frame)));
     for (const g of m.buildings) out.push(...Draw.outline("BLDG", g.intersection(frame)));
-    for (const { z, g } of v.filter(x => x.z.cls === "district")) out.push(...Draw.outline("DIST", g).map(s => ({ ...s, color: color(z) })));
+    for (const { z, g } of v.filter(x => x.z.cls === "district")) out.push(...paint(z, g, step));
     for (const p of lots) { const g = p.geom.intersection(frame); if (g.getArea() > 40) out.push(Draw.label("JIBUN", Core.inside(g), `${p.jibun} ${p.jimok}`)); }
     return out;
   }
   function legend(m, frame) {
     const out = new Map();
-    for (const { z } of visible(m.zones, frame)) out.set(z.name, { name: z.name, cls: z.cls, color: color(z) });
+    for (const { z } of visible(m.zones, frame)) out.set(z.name, { name: z.name, cls: z.cls, color: color(z), style: style(z) });
     return [...out.values()].sort((a, b) => ["zone", "district", "facility"].indexOf(a.cls) - ["zone", "district", "facility"].indexOf(b.cls));
   }
   // 토지이용계획 속성조회 결과를 필지별 행으로 정리한다. 없으면 도형으로 겹쳐 본 결과를 쓴다.
@@ -861,7 +903,7 @@ const Zoning = (() => {
     return { official: false, tables: [{ jibun: m.parcels.map(p => p.jibun).join(", "), rows }] };
   }
   const NOTICE_HEADS = ["「국토의 계획 및 이용에 관한 법률」에 따른 지역·지구등", "다른 법령 등에 따른 지역·지구등", "「토지이용규제 기본법 시행령」 제9조 제4항 각 호에 해당되는 사항"];
-  return { notice, NOTICE_HEADS, SITE, SOURCES, color, feature, relations, map, legend, rows };
+  return { notice, NOTICE_HEADS, SITE, SOURCES, style, color, cad, swatch, feature, relations, map, legend, rows };
 })();
 
 // 계획용도 목록(건축법 시행령 별표1의 용도 분류)과 일부 글자·초성 검색.
@@ -1215,10 +1257,12 @@ const Deck = (() => {
     s = slide("토지이용계획도"); drawing(s, [...Zoning.map(m, frame, m.hidden), ...(m.hidden?.has(Zoning.SITE) ? [] : border)], fb, 15, 34, 300, 232);
     Zoning.legend(m, frame).filter(l => !m.hidden?.has(l.name)).slice(0, 22).forEach((l, i) => {
       const x = 325, y = 38 + i * 9;
-      s.addShape("rect", { x: IN(x), y: IN(y), w: IN(8), h: IN(5), ...(l.cls === "district" ? { line: { color: l.color, width: 1.5, dashType: "dash" } } : { fill: { color: l.color }, line: { color: "8A8F98", width: .5 } }) });
+      const t = l.style, dashed = l.cls === "district" && !t.fill;
+      s.addShape("rect", { x: IN(x), y: IN(y), w: IN(8), h: IN(5), ...(t.fill ? { fill: { color: t.fill } } : {}), line: l.cls === "zone" ? { color: "8A8F98", width: .5 } : { color: t.line, width: 1.5, dashType: dashed ? "dash" : "solid" } });
+      if (t.hatch) for (const k of [1.5, 4.5]) s.addShape(t.hatch.type === "diag" ? "line" : "ellipse", t.hatch.type === "diag" ? { x: IN(x + k - 1), y: IN(y), w: IN(3), h: IN(5), line: { color: t.hatch.color, width: 1 } } : { x: IN(x + k), y: IN(y + 1.8), w: IN(1.4), h: IN(1.4), line: { color: t.hatch.color, width: 1 } });
       text(s, x + 11, y, 72, 6, l.name, 10);
     });
-    text(s, 15, 270, 390, 7, "브이월드 자료로 작성한 참고 도면이며 토지이용계획확인서가 아닙니다.", 11, { color: GRAY });
+    text(s, 15, 276, 390, 6, "브이월드 자료로 작성한 참고 도면이며 토지이용계획확인서가 아닙니다.", 11, { color: GRAY });
     const n9 = Zoning.notice(m), cell = (t, o = {}) => ({ text: t, options: o }), head = (t, o = {}) => cell(t, { fill: { color: "F5F6F7" }, align: "center", ...o }), list = l => cell(l.join(" , ") || "확인된 내용 없음");
     for (const t of n9.tables) {
       s = slide(`지역지구등 지정여부 (${t.jibun})`);
@@ -1534,9 +1578,9 @@ addEventListener("resize", () => { if (tab === "section" && model) sectionView()
 function zoningView() {
   if (!model) { $("zoning").innerHTML = ""; return; }
   const f = Core.box(view), r = Zoning.rows(model), eum = eumLinks(model);
-  const items = [...Zoning.legend(model, f), { name: Zoning.SITE, cls: "district", color: "C8102E" }], top = $("zoning").scrollTop;
+  const items = [...Zoning.legend(model, f), { name: Zoning.SITE, cls: "district", color: "C8102E", style: { line: "C8102E" } }], top = $("zoning").scrollTop;
   $("zoning").innerHTML = `<div class="zmap">${svg([...Zoning.map(model, f, hidden), ...(hidden.has(Zoning.SITE) ? [] : Draw.outline("SITE", model.site))], view)}</div>
-  <div class="legend" role="group" aria-label="범례">${items.map(l => `<button type="button" data-name="${esc(l.name)}" aria-pressed="${!hidden.has(l.name)}"><i class="${l.cls}" style="--c:#${l.color}"></i>${esc(l.name)}</button>`).join("")}<span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div>
+  <div class="legend" role="group" aria-label="범례">${items.map(l => `<button type="button" data-name="${esc(l.name)}" aria-pressed="${!hidden.has(l.name)}"><i class="${l.cls}" style="${Zoning.swatch(l)}"></i>${esc(l.name)}</button>`).join("")}<span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div>
   <table class="uses"><thead><tr><th>필지</th><th>지역·지구 등</th><th>저촉 여부</th></tr></thead><tbody>${r.list.map(x => `<tr>${x.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") || '<tr><td colspan="3">확인된 지정 내용이 없습니다.</td></tr>'}</tbody></table>
   <p class="src">${r.official ? "출처: 브이월드 토지이용계획 속성조회" : "출처: 브이월드 도형을 대지와 겹쳐 계산한 결과입니다. 다른 법령에 따른 지정 사항은 빠져 있을 수 있습니다."}${model.useError ? ` (속성조회 실패: ${esc(model.useError)})` : ""}</p><p>${eum || ""}</p>`;
   $("zoning").scrollTop = top;
@@ -1592,7 +1636,7 @@ const dxfParts = () => dxfBoxes().filter(i => i.checked).map(i => i.value);
 const dxfShapes = (m, parts = dxfParts()) => {
   const on = k => parts.includes(k);
   return [...(on("cada") ? [...Draw.ground(m, m.frame), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site), ...Draw.levelMarks(sectionModel(m, sectionDir), .5)] : []),
-    ...(on("zoning") ? Draw.zoneLines(m, m.frame) : []),
+    ...(on("zoning") ? Zoning.cad(m, m.frame) : []),
     ...(on("review") ? [...Draw.review({ ...m, heights: heights() }), ...(on("cada") ? [] : Draw.outline("SITE", m.site))] : []),
     ...(on("cut") ? Draw.cutLine(sectionModel(m, sectionDir), sectionDir) : [])];
 };
