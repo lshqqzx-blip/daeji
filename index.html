@@ -35,6 +35,8 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 #review [aria-pressed=false],#reviewTop [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}#review [aria-pressed=false] i,#reviewTop [aria-pressed=false] i{opacity:.25}
 .heights i{display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:3px dashed var(--c)}
 #permit{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#permit h2{font-size:16px;margin:0 0 10px}#permit h3{font-size:14px;margin:18px 0 8px}#permit table{border-top:2px solid var(--sub);width:100%;border-collapse:collapse}#permit th,#permit td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top;font-weight:400}#permit th{background:#f5f6f7;text-align:center}
+#outline{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#outline h2{font-size:16px;margin:0 0 10px}#outline h3{font-size:14px;margin:18px 0 8px}#outline table{border-top:2px solid var(--sub);width:100%;border-collapse:collapse}#outline th,#outline td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top;font-weight:400}#outline th{background:#f5f6f7;text-align:center}
+#outline td{text-align:left}#outline input{font:inherit;padding:5px 8px;border:1px solid var(--line);width:12em;max-width:100%;background:#fffdf2}#outline input[type=text]{width:100%;box-sizing:border-box}#outline .cell{display:inline-flex;align-items:center;gap:4px;margin:0 12px 0 0}#outline .cell input{margin:0;width:8em}#outline .cell:has(input[type=text]){display:flex}#outline .cell input[type=text]{width:100%}#outline td,#outline th{padding:6px 10px;vertical-align:middle}#outline .cell input[type=number]{width:8em}#outline .calc{margin-right:8px}#outline .bad{color:#b00020;font-weight:700}#outline .src{font-size:13px;color:var(--sub)}
 .hz{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}.hz label{margin:0}.hz input,.hz select{width:140px}.warn{background:#FFF4DC;border:1px solid #E0B45A;padding:8px 12px;font-weight:700}.verdict{display:inline-block;padding:2px 12px;border-radius:3px;font-weight:700;white-space:nowrap;border:1px solid currentColor}.v-Y{color:#1B5E20;background:#E8F5E9}.v-N{color:#B71C1C;background:#FDECEA}.v-C{color:#8A5300;background:#FFF4DC}.v-U{color:#4A4F57;background:#ECEFF2}
 #notice{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#notice h2{font-size:16px;margin:0 0 10px}#notice h3{font-size:14px;margin:0 0 8px}#noticeBody table{margin-bottom:20px;border-top:2px solid var(--sub);table-layout:fixed}
 #noticeBody th,#noticeBody td{border:1px solid var(--line);padding:12px;vertical-align:middle;text-align:left;font-weight:400}#noticeBody th{background:#f5f6f7;color:var(--ink);text-align:center}
@@ -64,7 +66,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
-<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">검토</button><button role="tab" data-tab="permit">용도별 검토</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">대지 단면</button><button role="tab" data-tab="location">위치도</button></nav>
+<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">검토</button><button role="tab" data-tab="permit">용도별 검토</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">대지 단면</button><button role="tab" data-tab="location">위치도</button><button role="tab" data-tab="outline">설계개요</button></nav>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
 <div id="reviewTop" class="rv" hidden><div class="legend" role="group" aria-label="표시 항목"><button type="button" data-key="site" aria-pressed="true"><i class="district" style="--c:#C8102E"></i>대상 대지</button><button type="button" data-key="dims" aria-pressed="true"><i class="" style="--c:#C8102E"></i>치수</button><button type="button" data-key="envelope" aria-pressed="true"><i class="" style="--c:#2E7D32"></i>1층 건축 가능 영역</button><button type="button" data-key="setback" aria-pressed="true"><i class="district" style="--c:#E07B00"></i>건축선</button><button type="button" data-key="around" aria-pressed="true"><i class="" style="--c:#8A8F98"></i>주변 필지</button><button type="button" data-key="buildings" aria-pressed="true"><i class="" style="--c:#DDE1E6"></i>주변 건물</button><span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div></div>
 <div id="review" class="rv" hidden><div class="heights"><div><button type="button" data-key="sun0" aria-pressed="true"><i style="--c:#1F5FBF"></i>일조 1</button><label><input type="number" id="h_0" min="0" step="0.1" value="10" aria-label="일조 1 건축물 높이(m)">m</label><small id="hn_0"></small></div><div><button type="button" data-key="sun1" aria-pressed="true"><i style="--c:#8E24AA"></i>일조 2</button><label><input type="number" id="h_1" min="0" step="0.1" value="17" aria-label="일조 2 건축물 높이(m)">m</label><small id="hn_1"></small></div><div><button type="button" data-key="sun2" aria-pressed="true"><i style="--c:#00838F"></i>일조 3</button><label><input type="number" id="h_2" min="0" step="0.1" value="20" aria-label="일조 3 건축물 높이(m)">m</label><small id="hn_2"></small></div><div><button type="button" data-key="sun3" aria-pressed="true"><i style="--c:#6D4C41"></i>일조 4</button><label><input type="number" id="h_3" min="0" step="0.1" value="25" aria-label="일조 4 건축물 높이(m)">m</label><small id="hn_3"></small></div><div><button type="button" data-key="sun4" aria-pressed="true"><i style="--c:#37474F"></i>일조 5</button><label><input type="number" id="h_4" min="0" step="0.1" value="30" aria-label="일조 5 건축물 높이(m)">m</label><small id="hn_4"></small></div></div>
@@ -72,6 +74,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <div id="terrain" hidden><div class="dirs" role="group" aria-label="단면 방향"><button type="button" data-dir="ns" aria-pressed="true">남북 단면</button><button type="button" data-dir="ew" aria-pressed="false">동서 단면</button><button type="button" id="fetchLevels">참고 지형 불러오기</button></div>
 <div class="levels"><label>남측 레벨 (m)<input type="number" step="0.01" id="z_s" placeholder="예: 12.50"></label><label>북측 레벨 (m)<input type="number" step="0.01" id="z_n" placeholder="예: 12.50"></label><label>서측 레벨 (m)<input type="number" step="0.01" id="z_w" placeholder="예: 12.50"></label><label>동측 레벨 (m)<input type="number" step="0.01" id="z_e" placeholder="예: 12.50"></label></div><small id="levelNote"></small></div>
 <div id="zoning" hidden></div>
+<div id="outline" hidden><h2>설계개요</h2><div id="outlineBody"></div></div>
 <div id="permit" hidden><h2>용도별 검토</h2><div id="permitBody"></div></div>
 <div id="notice" hidden><h2>검토 결과</h2><div id="summary"></div><h2>지역지구등 지정여부</h2><div id="noticeBody"></div></div>
 <div id="location" hidden><div class="dirs" role="group" aria-label="지도 범위"><button type="button" data-r="250" aria-pressed="false">반경 250m</button><button type="button" data-r="500" aria-pressed="true">반경 500m</button><button type="button" data-r="1000" aria-pressed="false">반경 1km</button><button type="button" data-r="1500" aria-pressed="false">1.5km</button><button type="button" data-r="2000" aria-pressed="false">2km</button><button type="button" data-r="3000" aria-pressed="false">3km</button><button type="button" data-r="4000" aria-pressed="false">4km</button><button type="button" data-r="5000" aria-pressed="false">5km</button><button type="button" id="reloadPlace">다시 불러오기</button></div>
@@ -623,22 +626,80 @@ const Core = (() => {
   // 1대 미만이면 0, 그 밖에는 소수점 0.5 이상을 1대로 본다.
   const parking = (a, per) => a / per < 1 ? 0 : Math.floor(a / per + .5);
 
-  // 규모 검토 표. 법정 최대(대지면적×비율)를 보이고 계획안 열은 이후 작성용으로 비워 둔다. 완화 용적률이 같으면 한 번만 보인다.
+  // 규모 검토 표. 법정 최대(대지면적×비율)를 보이고 계획안 열은 설계개요 입력값(plan)을 쓴다. 입력 전에는 빈 칸. 완화 용적률이 같으면 한 번만 보인다.
   // height 는 확인한 높이 제한 문구. 제한이 없으면 빈 칸.
-  function capacity(m, height = "") {
+  function capacity(m, height = "", plan = []) {
     const A = m.site.getArea(), r = m.rules, num = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }), sum = f => f.reduce((t, v) => t + v.area, 0);
     const relaxed = r.far2 > r.far, sets = [["", r.far, m.base], ...(relaxed ? [["완화 ", r.far2, m.full]] : [])], head = ["항목"], rows = [["건축면적"], ["지상 연면적 (용적률 산정)"], ["층수"], ["높이"], ["주차"], ["조경 (최소)"]], notes = [];
     for (const [tag, far, floors] of sets) {
-      head.push(`${tag}법정 최대`, `${tag}계획안`);
+      head.push(`${tag}법정 최대`);
       const legal = A * far / 100, built = sum(floors);
       [`${num(A * r.bcr / 100)}㎡ (건폐율 ${r.bcr}%)`, `${num(legal)}㎡ (용적률 ${far}%)`, r.bcr > 0 ? `최소 ${Math.ceil(far / r.bcr - 1e-9)}층 필요` : "", height,
-        `${parking(legal, r.parking)}대 (${r.parking}㎡당 1대)`, `${num(Seoul.landscape(A, legal))}㎡`].forEach((v, i) => rows[i].push(v, ""));
+        `${parking(legal, r.parking)}대 (${r.parking}㎡당 1대)`, `${num(Seoul.landscape(A, legal))}㎡`].forEach((v, i) => rows[i].push(v));
       if (built < legal - 1) notes.push(`${tag}일조·이격·건축선을 반영하면 법정 최대 연면적의 ${num(built / legal * 100)}%(${num(built)}㎡)만 배치됩니다.`);
     }
+    head.push("계획안");
+    rows.forEach((row, i) => row.push(plan[i] || ""));
     return { head, rows, notes, relaxed };
   }
 
   return { capacity, F, C, line, point, poly, box, read, parts, polys, strings, pts, ring, bounds, inside, largest, union, mitre, parcel, merge, edges, outward, frontages, sweep, envelope, stack, parking, EMPTY };
+})();
+
+// 설계개요. 앞 단계에서 정해지는 값은 자동으로 채우고, 계획 값(plan)은 사용자가 입력한다. 화면, 규모 검토의 계획안 열, PPT가 함께 쓴다.
+const Outline = (() => {
+  const n = v => parseFloat(v) >= 0 ? parseFloat(v) : NaN;
+  const num = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const has = v => !Number.isNaN(v), area = v => has(v) ? `${num(v)}㎡` : "";
+  // 입력값에서 나오는 계획 수치
+  function values(m, p) {
+    const A = m.site.getArea(), r = m.rules, building = n(p.bArea), under = n(p.under), over = n(p.over), farArea = has(n(p.farArea)) ? n(p.farArea) : over;
+    const bcr = building / A * 100, far = farArea / A * 100, ground = has(over) ? over : A * r.far / 100;
+    return { building, under, over, farArea, bcr, far, total: has(under) || has(over) ? (under || 0) + (over || 0) : NaN,
+      parkingMin: Core.parking(ground, r.parking), landscapeMin: Seoul.landscape(A, ground) };
+  }
+  function site(m, info) {
+    return [["대지위치", info.title], ["지번", m.parcels.map(p => p.jibun).join(", ")], ["지역·지구", m.zoneNames.join(", ") || "확인하지 못함"], ["대지면적", `${num(m.site.getArea())}㎡`],
+      ["도로현황", [...new Set(m.fronts.map(f => Math.round(f.width)))].sort((a, b) => b - a).map(w => `약 ${w}m 도로에 접함`).join(", ") || "지적도에서 찾지 못함"], ["주용도", info.use]];
+  }
+  // 규모 표: [항목, 법정 기준, 계획 칸들]. 계획 칸은 입력 {key, unit, type, hint} 또는 계산 {calc, id, warn}.
+  function scale(m, p, height) {
+    const A = m.site.getArea(), r = m.rules, v = values(m, p), basis = has(v.over) ? "계획 지상 연면적" : "법정 최대 연면적";
+    const input = (key, unit, o = {}) => ({ key, unit, type: "number", ...o }), calc = (id, text, warn = "") => ({ id, calc: text, warn });
+    const limit = parseFloat(/^([\d.]+)m /.exec(height)?.[1]);
+    return [
+      ["건축면적", `${num(A * r.bcr / 100)}㎡ 이하`, [input("bArea", "㎡")]],
+      ["건폐율", `${r.bcr}% 이하`, [calc("bcr", has(v.bcr) ? `${num(v.bcr, 2)}%` : "", v.bcr > r.bcr + .005 ? "초과" : "")]],
+      ["지하층 연면적", "", [input("under", "㎡")]],
+      ["지상층 연면적", "", [input("over", "㎡")]],
+      ["연면적 합계", "", [calc("total", area(v.total))]],
+      ["용적률 산정용 연면적", `${num(A * r.far / 100)}㎡ 이하`, [input("farArea", "㎡", { hint: has(v.over) ? num(v.over) : "비우면 지상층 연면적", fallback: has(v.over) ? v.over : "" })]],
+      ["용적률", `${r.far}% 이하${r.far2 > r.far ? ` (완화 ${r.far2}%)` : ""}`, [calc("far", has(v.far) ? `${num(v.far, 2)}%` : "", v.far > r.far2 + .005 ? "초과" : v.far > r.far + .005 ? "완화 대상 확인 필요" : "")]],
+      ["층수 (지하 / 지상)", r.bcr > 0 ? `지상 최소 ${Math.ceil(r.far / r.bcr - 1e-9)}층 (용적률을 다 쓸 때)` : "", [input("floorsB", "층", { label: "지하" }), input("floorsA", "층", { label: "지상" })]],
+      ["높이", height, [input("height", "m"), calc("heightWarn", "", n(p.height) > limit ? "제한높이 초과" : "")]],
+      ["주차대수", `${r.parking}㎡당 1대, ${v.parkingMin}대 이상 (${basis} 기준)`, [input("parking", "대"), calc("parkingWarn", "", n(p.parking) < v.parkingMin ? "부족" : "")]],
+      ["조경면적", `${num(v.landscapeMin)}㎡ 이상 (${basis} 기준)`, [input("landscape", "㎡"), calc("landscapeWarn", "", n(p.landscape) < v.landscapeMin - .05 ? "부족" : "")]],
+      ["구조", "", [input("structure", "", { type: "text" })]],
+      ["외부마감", "", [input("finish", "", { type: "text" })]],
+      ["승강기", "", [input("elevator", "대")]],
+      ["비고", "", [input("note", "", { type: "text" })]],
+    ];
+  }
+  // 계획 칸을 글자로
+  function text(cells, p) {
+    return cells.map(c => {
+      if (!c.key) return [c.calc, c.warn && `(${c.warn})`].filter(Boolean).join(" ");
+      const v = String(p[c.key] ?? "").trim() || String(c.fallback ?? "");
+      return v && `${c.label ? `${c.label} ` : ""}${c.type === "number" && c.unit === "㎡" ? num(n(v)) : v}${c.unit}`;
+    }).filter(Boolean).join(" ");
+  }
+  // 규모 검토의 계획안 열: 건축면적, 지상 연면적, 층수, 높이, 주차, 조경
+  function column(m, p) {
+    const v = values(m, p), t = (key, f) => has(n(p[key])) ? f(n(p[key])) : "";
+    return [has(v.building) ? `${num(v.building)}㎡ (${num(v.bcr)}%)` : "", has(v.farArea) ? `${num(v.farArea)}㎡ (${num(v.far)}%)` : "",
+      [t("floorsB", x => `지하 ${x}층`), t("floorsA", x => `지상 ${x}층`)].filter(Boolean).join(" "), t("height", x => `${x}m`), t("parking", x => `${x}대`), t("landscape", x => `${num(x)}㎡`)];
+  }
+  return { site, scale, text, column, values };
 })();
 
 // 도면 요소를 한 번 만들어 화면, DXF, PPT에 함께 쓴다.
@@ -1376,12 +1437,15 @@ const Deck = (() => {
     const { site, rules: r, env, base, full, frame, place } = m, A = site.getArea(), fb = Core.bounds(frame), sum = f => f.reduce((a, v) => a + v.area, 0);
     const g = Draw.ground(m, frame), border = Draw.outline("SITE", site);
     let s = slide("설계개요");
-    table(s, 15, 36, [55, 335], [["항목", "내용"], ["대지위치", info.title], ["지번", m.parcels.map(p => p.jibun).join(", ")], ["계획용도", info.use], ["대지면적", `${nf(A)}㎡ (도면상 면적, 토지대장과 대조 필요)`],
-      ["용도지역·지구", m.zoneNames.join(", ") || "확인하지 못함"], ["접한 도로 폭", [...new Set(m.fronts.map(f => Math.round(f.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "지적도에서 찾지 못함"],
-      ["개별공시지가", m.parcels.filter(p => p.price).map(p => `${p.jibun}: ${nf(p.price, 0)}원/㎡`).join(" / ") || "자료 없음"], ["건축면적 한도", `${nf(A * r.bcr / 100)}㎡ (건폐율 ${r.bcr}%)`]], 14, 11);
-    const cap = Core.capacity(m, m.heightLimit), w = cap.relaxed ? [70, 80, 80, 80, 80] : [90, 150, 150];
-    table(s, 15, 140, w, [["규모 검토", ...cap.head.slice(1)], ...cap.rows], 13, 10);
-    rows(s, 15, 216, 390, 46, [...cap.notes, `주차는 지상 연면적을 ${r.parking}㎡당 1대로 계산했습니다.${cap.relaxed ? " 완화 용적률은 적용 대상인지 구청 확인이 필요합니다." : ""}`], 12, { color: GRAY });
+    const plan = m.plan || {};
+    table(s, 15, 36, [35, 135], [["항목", "내용"], ...(plan.title ? [["공사명", plan.title]] : [["공사명", ""]]), ...Outline.site(m, info),
+      ["개별공시지가", m.parcels.filter(p => p.price).map(p => `${p.jibun}: ${nf(p.price, 0)}원/㎡`).join(" / ") || "자료 없음"]], 14, 11);
+    table(s, 195, 36, [42, 93, 75], [["규모", "법정 기준", "계획"], ...Outline.scale(m, plan, m.heightLimit || "").map(([k, legal, cells]) => [k, legal, Outline.text(cells, plan)])], 13, 10);
+    rows(s, 15, 140, 170, 14, ["대지면적은 도면상 면적입니다. 토지대장과 대조하세요."], 12, { color: GRAY });
+    s = slide("규모 검토");
+    const cap = Core.capacity(m, m.heightLimit, Outline.column(m, plan)), w = cap.relaxed ? [75, 105, 105, 105] : [90, 150, 150];
+    table(s, 15, 36, w, [["규모 검토", ...cap.head.slice(1)], ...cap.rows], 13, 10);
+    rows(s, 15, 112, 390, 46, [...cap.notes, `주차는 지상 연면적을 ${r.parking}㎡당 1대로 계산했습니다.${cap.relaxed ? " 완화 용적률은 적용 대상인지 구청 확인이 필요합니다." : ""}`], 12, { color: GRAY });
     if (place) {
       s = slide("위치도"); drawing(s, place.shapes, place.b, 15, 34, 300, 232);
       const d = place.data, list = d ? [["지하철역", "직선거리"], ...d.stations.slice(0, 5).map(q => [`${q.name.replace(/역$/, "")}역${q.lines.length ? ` (${q.lines.join("·")})` : ""}`, Place.meters(q.dist)])] : [];
@@ -1632,6 +1696,7 @@ function syncLot(pnu, added) {
 function setAddr(text) { const [first = "", ...rest] = text.split(",").map(s => s.trim()).filter(Boolean); $("addr").value = first; $("extra").innerHTML = ""; rest.forEach(addLot); }
 function save() {
   try {
+    savePlan();
     if (!$("remember").checked) return localStorage.removeItem(KEY);
     localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: addrText(), use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, dxf: dxfParts(), heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
   } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
@@ -1650,7 +1715,7 @@ function svg(shapes, b, pick, unit) {
 }
 function draw() {
   document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
-  $("terrain").hidden = tab !== "section" || !model; $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("location").hidden = tab !== "location" || !model; $("zoning").hidden = tab !== "zoning"; $("notice").hidden = tab !== "notice"; $("permit").hidden = tab !== "permit"; $("sheet").hidden = ["zoning", "notice", "permit"].includes(tab);
+  $("terrain").hidden = tab !== "section" || !model; $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("location").hidden = tab !== "location" || !model; $("zoning").hidden = tab !== "zoning"; $("notice").hidden = tab !== "notice"; $("permit").hidden = tab !== "permit"; $("outline").hidden = tab !== "outline"; $("sheet").hidden = ["zoning", "notice", "permit", "outline"].includes(tab);
   $("sheet").classList.toggle("split", tab === "section" && !!model);
   if (!data) return;
   const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "오른쪽 지적도를 누르거나 끌면 단면선 A-A'가 움직입니다. 방향키로도 옮길 수 있습니다.", location: "지도는 OpenStreetMap 자료로 그렸습니다(© OpenStreetMap contributors). 시설과 거리(직선)는 현장과 대조하세요.", notice: "규모는 이론상 최대값이고, 지정여부 표는 참고 자료입니다. 발급받은 확인서와 대조하세요.", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
@@ -1660,6 +1725,7 @@ function draw() {
   } else if (tab === "zoning") zoningView();
   else if (tab === "notice") noticeView();
   else if (tab === "permit") permitView();
+  else if (tab === "outline") outlineView();
   else if (tab === "location") placeView();
   else if (!model) $("sheet").innerHTML = "";
   else if (tab === "review") {
@@ -1809,6 +1875,40 @@ async function loadUses() {
   try { for (const pnu of need) d.uses[pnu] = await api.landUse(pnu); d.useError = ""; } catch (e) { d.useError = e.message; }
   if (d === data) update();
 }
+// 설계개요의 계획 입력값. 처음 입력한 필지별로 두고, 저장을 선택한 경우에만 브라우저에 남긴다.
+let plan = {}, planKey = null;
+const PLAN_KEY = "site-analysis-plan";
+function plans() { try { return JSON.parse(localStorage.getItem(PLAN_KEY)) || {}; } catch { return {}; } }
+function savePlan() {
+  try {
+    if (!$("remember").checked) return localStorage.removeItem(PLAN_KEY);
+    if (planKey) localStorage.setItem(PLAN_KEY, JSON.stringify({ ...plans(), [planKey]: plan }));
+  } catch { /* 저장을 못 해도 화면의 값은 유지한다 */ }
+}
+function openPlan(key) {
+  if (key === planKey) return;
+  planKey = key; plan = ($("remember").checked && plans()[key]) || {}; hzHeight = plan.height || "";
+}
+function outlineView() {
+  const body = $("outlineBody");
+  if (!model) return body.innerHTML = "<p>지번을 분석하면 앞 단계에서 정해진 값이 채워집니다.</p>";
+  if (!demo && !Heritage.data && !Heritage.failed) Heritage.load().then(() => { if (tab === "outline" && model) outlineView(); });
+  const cell = c => c.key ? `<label class="cell">${c.label || ""}<input data-plan="${c.key}" type="${c.type}"${c.type === "number" ? ' min="0" step="any"' : ""} value="${esc(String(plan[c.key] ?? ""))}" placeholder="${esc(c.hint || "")}" aria-label="${esc(c.label || c.name)}">${c.unit}</label>` : `<span class="calc" data-calc="${c.id}"></span>`;
+  body.innerHTML = `<table><tbody>${Outline.site(model, info()).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join("")}<tr><th scope="row">공사명</th><td><input data-plan="title" type="text" value="${esc(plan.title || "")}" aria-label="공사명"></td></tr></tbody></table>
+  <h3>규모</h3><table><thead><tr><th scope="col">항목</th><th scope="col">법정 기준</th><th scope="col">계획</th></tr></thead><tbody>${Outline.scale(model, plan, heightLimit(model)).map(([k, legal, cells], i) => `<tr><th scope="row">${k}</th><td data-legal="${i}">${esc(legal).replace(/\n/g, "<br>")}</td><td>${cells.map(c => cell({ ...c, name: k })).join("")}</td></tr>`).join("")}</tbody></table>
+  <p class="src">입력한 값은 검토 탭의 계획안 열과 PPT에 함께 들어갑니다. 왼쪽의 "이 브라우저에 입력값과 인증키 저장"을 켜면 다음에도 남습니다.</p>`;
+  outlineCalc();
+}
+// 입력 중에는 칸을 다시 만들지 않고 계산값과 기준만 고친다.
+function outlineCalc() {
+  const hint = Outline.values(model, plan).over;
+  Outline.scale(model, plan, heightLimit(model)).forEach(([, legal, cells], i) => {
+    const td = document.querySelector(`[data-legal="${i}"]`); if (td) td.innerText = legal;
+    for (const c of cells) if (!c.key) { const s = document.querySelector(`[data-calc="${c.id}"]`); s.textContent = [c.calc, c.warn && `(${c.warn})`].filter(Boolean).join(" "); s.classList.toggle("bad", !!c.warn); }
+  });
+  const far = document.querySelector('[data-plan="farArea"]'); if (far) far.placeholder = hint >= 0 ? String(hint) : "비우면 지상층 연면적";
+}
+
 // 규모 검토의 높이 칸. 수치를 아는 제한은 수치를, 제한 지정만 확인되면 "확인 필요"를, 둘 다 없으면 빈 칸을 낸다.
 function heightLimit(m) {
   const names = [...m.zoneNames, ...Zoning.notice(m).tables.flatMap(t => t.rows.flat())].join(" / "), hz = heritageData(m), out = [];
@@ -1824,7 +1924,7 @@ function heightLimit(m) {
 function summary() {
   const f = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }), m = model, A = m.site.getArea(), sum = a => a.reduce((t, v) => t + v.area, 0);
   if (!demo && !Heritage.data && !Heritage.failed) Heritage.load().then(() => { if (model) summary(); });
-  const cap = Core.capacity(m, heightLimit(m));
+  const cap = Core.capacity(m, heightLimit(m), Outline.column(m, plan));
   $("summary").innerHTML = `<div class="result"><dl><div><dt>대지</dt><dd>${esc(m.parcels.map(p => p.jibun).join(", "))}</dd></div><div><dt>대지면적</dt><dd>${f(A)}㎡</dd></div><div><dt>지역·지구</dt><dd>${esc(m.zoneNames.join(", ") || "확인 못함")}</dd></div><div><dt>접한 도로</dt><dd>${[...new Set(m.fronts.map(x => Math.round(x.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "없음"}</dd></div></dl>
   <div><table class="cap"><caption>규모 검토</caption><thead><tr>${cap.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${cap.rows.map(([k, ...v]) => `<tr><th scope="row">${k}</th>${v.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="src">${cap.notes.join("<br>")}</p></div></div>${m.notes.length ? `<ul>${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
 }
@@ -1845,7 +1945,7 @@ function update() {
   catch (e) { model = null; $("summary").innerHTML = ""; say(/Topology|non-noded|side location/.test(`${e.name} ${e.message}`) ? "필지 경계가 복잡해 도형 계산에 실패했습니다. 지번을 알려주시면 고치겠습니다." : e.message, "bad"); if (/Topology|non-noded/.test(e.message)) console.error(e); }
   $("dxf").disabled = $("ppt").disabled = !model; draw();
 }
-function show(d, isDemo) { hidden.clear(); reviewOff.clear(); ["s", "n", "w", "e"].forEach(k => $(`z_${k}`).value = ""); levelSource = ""; sectionPos = {}; terrainGrid = null; autoFetched = false; data = d; demo = isDemo; model = null; placeCache = {}; const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
+function show(d, isDemo) { openPlan(isDemo ? "demo" : d.inputPnus?.[0] || [...d.chosen][0]); hidden.clear(); reviewOff.clear(); ["s", "n", "w", "e"].forEach(k => $(`z_${k}`).value = ""); levelSource = ""; sectionPos = {}; terrainGrid = null; autoFetched = false; data = d; demo = isDemo; model = null; placeCache = {}; const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
 
 async function run(ev) {
   ev.preventDefault();
@@ -1858,6 +1958,11 @@ async function run(ev) {
   } catch (e) { say(e.message, "bad"); } finally { $("go").disabled = false; }
 }
 const oldUse = () => { if ($("use").value === "근린생활시설") $("use").value = "제1종 근린생활시설"; };
+$("outline").addEventListener("input", e => {
+  const key = e.target.dataset.plan; if (!key || !model) return;
+  plan[key] = e.target.value; if (key === "height") hzHeight = e.target.value;
+  savePlan(); outlineCalc(); summary();
+});
 const info = () => { const d = new Date(); return { title: demo ? "가상 대지" : addrText(), use: $("use").value.trim() || "제1종 근린생활시설", demo, date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; };
 const fileName = ext => `대지분석_${info().title.replace(/[\\/:*?"<>|]/g, "_")}.${ext}`;
 const dxfBoxes = () => [...document.querySelectorAll("#dxfParts input")];
@@ -1876,7 +1981,7 @@ async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { if (!dxfParts().length) return say("DXF에 담을 도면을 하나 이상 고르세요.", "bad"); download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
-$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, heightLimit: (demo || await Heritage.load(), heightLimit(model)), place: await placeForDeck(), permit: (p => ({ ...p, staleText: p.stale.length ? staleNote(p.stale) : "" }))(permitData(model)), heritage: demo ? null : (await Heritage.load(), heritageData(model)), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
+$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, plan, heightLimit: (demo || await Heritage.load(), heightLimit(model)), place: await placeForDeck(), permit: (p => ({ ...p, staleText: p.stale.length ? staleNote(p.stale) : "" }))(permitData(model)), heritage: demo ? null : (await Heritage.load(), heritageData(model)), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); if (!demo) syncLot(id, data.chosen.has(id)); update(); loadUses(); };
 $("sheet").addEventListener("click", e => { if (tab !== "map") return; const p = e.target.closest(".lot"); if (p) toggle(p); });
@@ -1930,7 +2035,7 @@ $("location").addEventListener("click", e => {
   else if (btn.id === "reloadPlace") placeCache = {};
   draw();
 });
-$("permit").addEventListener("change", e => { if (e.target.id === "hz_h") hzHeight = e.target.value; else if (e.target.id === "hz_roof") hzRoof = e.target.value; else return; const top = $("permit").scrollTop; permitView(); $("permit").scrollTop = top; });
+$("permit").addEventListener("change", e => { if (e.target.id === "hz_h") { hzHeight = plan.height = e.target.value; savePlan(); summary(); } else if (e.target.id === "hz_roof") hzRoof = e.target.value; else return; const top = $("permit").scrollTop; permitView(); $("permit").scrollTop = top; });
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
 load(); oldUse(); lawInfo(); draw(); Seoul.ready.then(() => { lawInfo(); update(); });
