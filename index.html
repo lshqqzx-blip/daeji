@@ -185,7 +185,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 
 </script><script>const SEOUL_DB = {
  "region": "서울특별시",
- "updated": "2026-12-24",
+ "updated": "2026-12-28",
  "sources": {
   "plan": {
    "name": "서울특별시 도시계획 조례",
@@ -207,6 +207,18 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
    "promulgated": "2026-10-01",
    "effective": "2026-10-01",
    "url": "https://www.law.go.kr/자치법규/서울특별시주차장설치및관리조례"
+  }
+ },
+ "decrees": {
+  "natl": {
+   "name": "국토의 계획 및 이용에 관한 법률 시행령",
+   "number": "36878",
+   "effective": "2026-12-03"
+  },
+  "bld": {
+   "name": "건축법 시행령",
+   "number": "36817",
+   "effective": "2026-11-12"
   }
  },
  "zones": {
@@ -1345,7 +1357,7 @@ const Deck = (() => {
       const foot = `자료 확인일 ${Permit.ASOF}. 지구·구역 제한은 가/부에 자동 반영하지 않았습니다. 허가 가능 여부는 구청 확인이 필요합니다.`;
       s = slide("용도별 검토");
       table([[head("용도지역"), head("가/부"), head("검토 내용"), head("관련 근거")], ...d.results.map(r => [cell(r.zone), verdict(r), cell(`${r.use}\n${r.note}${r.floors ? `\n층수: ${r.floors}` : ""}`), basis(r.laws)])], [62, 28, 190, 110], 18, 12);
-      const notes = [d.unit && "지구단위계획구역: 용도지역 결과는 최종이 아니며 지구단위계획 지침이 우선합니다.", d.others.length && `지구·구역: ${d.others.join(", ")}`, ...d.limits.slice(0, 4).map(x => `${x.title}: ${x.banned || x.note}`.slice(0, 160))].filter(Boolean);
+      const notes = [d.staleText, d.unit && "지구단위계획구역: 용도지역 결과는 최종이 아니며 지구단위계획 지침이 우선합니다.", d.others.length && `지구·구역: ${d.others.join(", ")}`, ...d.limits.slice(0, 4).map(x => `${x.title}: ${x.banned || x.note}`.slice(0, 160))].filter(Boolean);
       if (notes.length) rows(s, 15, 190, 390, 46, notes, 11);
       if (d.plans?.list.length) text(s, 15, 240, 390, 26, d.plans.list.slice(0, 3).map(x => ({ text: `${d.plans.matched ? "지구단위계획 시행지침" : "같은 동의 구역(해당 여부 확인)"}: ${x.name}${x.url ? "" : " (지침 파일 없음)"}`, options: { breakLine: true, ...(x.url ? { hyperlink: { url: x.url } } : {}) } })), 11);
       text(s, 15, 270, 390, 7, foot, 10, { color: GRAY });
@@ -1607,15 +1619,17 @@ function permitData(m) {
   const unit = inSite.length > 0 || others.some(n => /지구단위계획/.test(n));
   const plans = unit ? Permit.plans(m.parcels.map(p => p.addr), inSite.map(z => z.plan)) : null;
   // 판정 자료를 만든 뒤 조례가 바뀌었는지 확인한다.
-  const made = Permit.SOURCES.find(s => s.name === "서울특별시 도시계획 조례")?.version.match(/제(\d+)호/)?.[1], now = Seoul.db?.sources.plan.number;
-  return { use, results, others, unit, plans, limits: Permit.limits(others), stale: !!(made && now && made !== String(now)) };
+  const made = name => Permit.SOURCES.find(s => s.name === name)?.version.match(/제(\d+)호/)?.[1], db = Seoul.db, dec = db?.decrees;
+  const stale = [["서울특별시 도시계획 조례", db?.sources.plan.number], ["국토계획법 시행령", dec?.natl.number], ["건축법 시행령", dec?.bld.number]].filter(([n, now]) => now && made(n) && made(n) !== String(now)).map(([n]) => n);
+  return { use, results, others, unit, plans, limits: Permit.limits(others), stale };
 }
+const staleNote = list => `판정 자료를 만든 뒤 ${list.join(", ")}이(가) 개정됐습니다. 원문을 다시 확인하세요.`;
 const UNIT_NOTE = "지구단위계획구역입니다. 아래 용도지역 결과는 최종이 아니며, 해당 구역의 지구단위계획 지침(허용·불허 용도)이 우선합니다.";
 function permitView() {
   if (!model) { $("permitBody").innerHTML = ""; return; }
   const d = permitData(model), a = l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.title)}</a>`, badge = r => `<span class="verdict v-${r.code}">${r.label}</span>`;
   const head = list => `<thead><tr>${list.map(t => `<th scope="col">${t}</th>`).join("")}</tr></thead>`;
-  $("permitBody").innerHTML = (d.stale ? `<p class="warn">판정 자료를 만든 뒤 서울시 도시계획 조례가 개정됐습니다. 원문을 다시 확인하세요.</p>` : "") + (d.unit ? `<p class="warn">${UNIT_NOTE}</p>` : "") + (d.plans ? `<h3>${d.plans.matched ? "지구단위계획 시행지침" : "같은 동의 지구단위계획구역 (대지가 속한 구역인지 확인하세요)"}</h3>${d.plans.list.length ? `<ul>${d.plans.list.map(x => `<li>${esc(x.name)} (${esc(x.loc)}, 고시 ${esc(x.date)}) ${x.url ? a({ title: "시행지침 PDF", url: x.url }) : "지침 파일 없음"}</li>`).join("")}</ul>` : "<p>구역을 찾지 못했습니다.</p>"}<p>${a({ title: "서울도시공간포털에서 확인", url: d.plans.map })}</p>` : "") +
+  $("permitBody").innerHTML = (d.stale.length ? `<p class="warn">${staleNote(d.stale)}</p>` : "") + (d.unit ? `<p class="warn">${UNIT_NOTE}</p>` : "") + (d.plans ? `<h3>${d.plans.matched ? "지구단위계획 시행지침" : "같은 동의 지구단위계획구역 (대지가 속한 구역인지 확인하세요)"}</h3>${d.plans.list.length ? `<ul>${d.plans.list.map(x => `<li>${esc(x.name)} (${esc(x.loc)}, 고시 ${esc(x.date)}) ${x.url ? a({ title: "시행지침 PDF", url: x.url }) : "지침 파일 없음"}</li>`).join("")}</ul>` : "<p>구역을 찾지 못했습니다.</p>"}<p>${a({ title: "서울도시공간포털에서 확인", url: d.plans.map })}</p>` : "") +
     (d.results.length ? `<table><colgroup><col style="width:18%"><col style="width:96px"><col><col style="width:30%"></colgroup>${head(["용도지역", "가/부", "검토 내용", "관련 근거"])}<tbody>${d.results.map(r =>
       `<tr><td>${esc(r.zone)}</td><td>${badge(r)}</td><td><b>${esc(r.use)}</b><br>${esc(r.note)}${r.floors ? `<br>층수: ${esc(r.floors)}` : ""}</td><td>${r.laws.map(a).join("<br>") || "확인된 근거 없음"}</td></tr>`).join("")}</tbody></table>` +
       d.results.filter(r => r.items.length > 1).map(r => `<h3>${esc(r.zone)} 세부 용도</h3><table><colgroup><col style="width:24%"><col style="width:96px"><col><col style="width:30%"></colgroup>${head(["세부 용도", "가/부", "조건", "근거"])}<tbody>${r.items.map(x =>
@@ -1760,7 +1774,7 @@ async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { if (!dxfParts().length) return say("DXF에 담을 도면을 하나 이상 고르세요.", "bad"); download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
-$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, place: await placeForDeck(), permit: permitData(model), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
+$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, place: await placeForDeck(), permit: (p => ({ ...p, staleText: p.stale.length ? staleNote(p.stale) : "" }))(permitData(model)), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); if (!demo) syncLot(id, data.chosen.has(id)); update(); loadUses(); };
 $("sheet").addEventListener("click", e => { if (tab !== "map") return; const p = e.target.closest(".lot"); if (p) toggle(p); });

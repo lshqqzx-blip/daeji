@@ -1,6 +1,6 @@
 {
  "region": "서울특별시",
- "updated": "2026-12-24",
+ "updated": "2026-12-28",
  "sources": {
   "plan": {
    "name": "서울특별시 도시계획 조례",
@@ -22,6 +22,18 @@
    "promulgated": "2026-10-01",
    "effective": "2026-10-01",
    "url": "https://www.law.go.kr/자치법규/서울특별시주차장설치및관리조례"
+  }
+ },
+ "decrees": {
+  "natl": {
+   "name": "국토의 계획 및 이용에 관한 법률 시행령",
+   "number": "36878",
+   "effective": "2026-12-03"
+  },
+  "bld": {
+   "name": "건축법 시행령",
+   "number": "36817",
+   "effective": "2026-11-12"
   }
  },
  "zones": {

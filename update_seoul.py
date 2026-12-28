@@ -4,12 +4,16 @@
 원문: legalize-kr/ordinance-kr (국가법령정보센터 자치법규를 옮긴 공개 저장소, 매일 갱신)
 자동: 건폐율, 용적률, 정북일조, 조경 비율. 읽지 못하면 실패하고 기존 파일을 그대로 둔다.
 수동: 주차 기준 등 첨부파일(hwp)에만 있는 값. 근거 조례가 개정되면 review 표시가 켜진다.
+감지만: 용도별 가부 판정의 근거인 시행령 두 건의 공포번호.
 """
 import datetime, json, pathlib, re, sys, urllib.parse, urllib.request
 
 RAW = "https://raw.githubusercontent.com/legalize-kr/ordinance-kr/main/"
 CITY = "서울특별시/_본청/조례/"
 FILES = {"plan": "서울특별시 도시계획 조례", "arch": "서울특별시 건축 조례", "park": "서울특별시 주차장 설치 및 관리 조례"}
+# 용도별 가부 판정의 근거가 되는 시행령. 공포번호가 바뀌면 사이트가 개정 경고를 띄운다. 판정 값은 자동으로 바꾸지 않는다.
+LAW_RAW = "https://raw.githubusercontent.com/legalize-kr/legalize-kr/main/"
+DECREES = {"natl": ("국토의 계획 및 이용에 관한 법률 시행령", "국토의계획및이용에관한법률"), "bld": ("건축법 시행령", "건축법")}
 # 사람이 별표를 확인해 넣은 값. number 는 확인할 때의 공포번호.
 PARKING = {"number": "10187", "checked": "2026-12-24",
            "source": "서울특별시 주차장 설치 및 관리 조례 별표2 (광진구청 안내 페이지로 확인)",
@@ -22,6 +26,14 @@ def get(name):
     path = CITY + FILES[name] + "/본문.md"
     with urllib.request.urlopen(RAW + urllib.parse.quote(path), timeout=60) as r:
         return r.read().decode("utf-8")
+
+def decrees():
+    out = {}
+    for k, (name, folder) in DECREES.items():
+        with urllib.request.urlopen(LAW_RAW + urllib.parse.quote(f"kr/{folder}/시행령.md"), timeout=60) as r:
+            text = r.read().decode("utf-8")
+        out[k] = {"name": name, "number": meta(text, "공포번호"), "effective": meta(text, "시행일자")}
+    return out
 
 def meta(text, key):
     return re.search(rf"^{key}: *'?([^'\n]+)'?", text, re.M).group(1).strip()
@@ -72,7 +84,7 @@ def build(today=None):
         raise ValueError("제35조 일조 기준의 형식이 바뀜")
     s24 = article(text["arch"], 24)
     land = [int(re.search(p, s24)[1]) for p in (r"2천제곱미터 이상인 건축물[^\n]*?(\d+)퍼센트", r"1천제곱미터 이상 2천제곱미터 미만[^\n]*?(\d+)퍼센트", r"1천제곱미터 미만인 건축물[^\n]*?(\d+)퍼센트")]
-    return {"region": "서울특별시", "updated": today, "sources": src, "zones": zones, "farRelaxedUntil": until,
+    return {"region": "서울특별시", "updated": today, "sources": src, "decrees": decrees(), "zones": zones, "farRelaxedUntil": until,
             "sunlight": {"steps": sorted(steps), "aboveRatio": 0.5},
             "landscape": {"minSite": 200, "smallSite": 300, "smallPercent": 5, "byFloorArea": [[2000, land[0]], [1000, land[1]], [0, land[2]]]},
             "parking": {**PARKING, "review": src["park"]["number"] != PARKING["number"]}}
