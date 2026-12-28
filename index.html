@@ -38,7 +38,7 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 .hz{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}.hz label{margin:0}.hz input,.hz select{width:140px}.warn{background:#FFF4DC;border:1px solid #E0B45A;padding:8px 12px;font-weight:700}.verdict{display:inline-block;padding:2px 12px;border-radius:3px;font-weight:700;white-space:nowrap;border:1px solid currentColor}.v-Y{color:#1B5E20;background:#E8F5E9}.v-N{color:#B71C1C;background:#FDECEA}.v-C{color:#8A5300;background:#FFF4DC}.v-U{color:#4A4F57;background:#ECEFF2}
 #notice{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#notice h2{font-size:16px;margin:0 0 10px}#notice h3{font-size:14px;margin:0 0 8px}#noticeBody table{margin-bottom:20px;border-top:2px solid var(--sub);table-layout:fixed}
 #noticeBody th,#noticeBody td{border:1px solid var(--line);padding:12px;vertical-align:middle;text-align:left;font-weight:400}#noticeBody th{background:#f5f6f7;color:var(--ink);text-align:center}
-.cap caption{text-align:left;font-weight:700;padding-bottom:6px}#summary .result{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 28px;align-items:start}#summary dl{margin:0}#summary dt{flex-basis:76px}
+.cap{table-layout:fixed;width:100%}.cap thead th:first-child{width:22%}.cap td{white-space:pre-line;vertical-align:top}.cap caption{text-align:left;font-weight:700;padding-bottom:6px}#summary .result{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 28px;align-items:start}#summary dl{margin:0}#summary dt{flex-basis:76px}
 @media(max-width:1300px){#summary .result{grid-template-columns:1fr;gap:12px}}
 #terrain{margin:0 16px;background:var(--paper);border:1px solid var(--line);border-top:0;padding:8px 12px 10px}.dirs{display:flex;gap:6px;flex-wrap:wrap}.dirs button{font-size:13px;padding:4px 10px}.dirs [aria-pressed=true],.dirs button[aria-pressed=true]:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff}#fetchLevels{margin-left:auto}
 .levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.levels label{margin:0}.levels input{padding:4px 6px}#terrain small{margin:6px 0 0}
@@ -623,20 +623,18 @@ const Core = (() => {
   // 1대 미만이면 0, 그 밖에는 소수점 0.5 이상을 1대로 본다.
   const parking = (a, per) => a / per < 1 ? 0 : Math.floor(a / per + .5);
 
-  // 규모 검토 표. 법정 최대(대지면적×비율)와 일조·이격·후퇴를 반영해 실제 배치되는 값을 나란히 둔다. 완화 용적률이 같으면 한 번만 보인다.
-  function capacity(m) {
+  // 규모 검토 표. 법정 최대(대지면적×비율)를 보이고 계획안 열은 이후 작성용으로 비워 둔다. 완화 용적률이 같으면 한 번만 보인다.
+  // height 는 확인한 높이 제한 문구. 제한이 없으면 빈 칸.
+  function capacity(m, height = "") {
     const A = m.site.getArea(), r = m.rules, num = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }), sum = f => f.reduce((t, v) => t + v.area, 0);
     const relaxed = r.far2 > r.far, sets = [["", r.far, m.base], ...(relaxed ? [["완화 ", r.far2, m.full]] : [])], head = ["항목"], rows = [["건축면적"], ["지상 연면적 (용적률 산정)"], ["층수"], ["높이"], ["주차"], ["조경 (최소)"]], notes = [];
     for (const [tag, far, floors] of sets) {
-      head.push(`${tag}법정 최대`, `${tag}배치 가능`);
-      const legal = A * far / 100, built = sum(floors), plate = floors.reduce((t, v) => Math.max(t, v.area), 0);
-      const pairs = [[`${num(A * r.bcr / 100)}㎡ (건폐율 ${r.bcr}%)`, floors.length ? `${num(plate)}㎡ (${num(plate / A * 100)}%)` : "불가"], [`${num(legal)}㎡ (용적률 ${far}%)`, floors.length ? `${num(built)}㎡ (${num(built / A * 100)}%)` : "불가"],
-        [r.bcr > 0 ? `최소 ${Math.ceil(far / r.bcr - 1e-9)}층 필요` : "-", floors.length ? `지상 ${floors.length}층` : "불가"], ["-", floors.length ? `${num(floors.at(-1).top)}m` : "-"],
-        [`${parking(legal, r.parking)}대`, `${parking(built, r.parking)}대`], [`${num(Seoul.landscape(A, legal))}㎡`, `${num(Seoul.landscape(A, built))}㎡`]];
-      pairs.forEach((p, i) => rows[i].push(...p));
-      notes.push(built >= legal - 1 ? `${tag}법정 최대 연면적을 모두 배치할 수 있습니다.` : `${tag}일조·이격·건축선 때문에 법정 최대 연면적의 ${num(built / legal * 100)}%(${num(built)}㎡)만 배치됩니다. ${num(legal - built)}㎡가 남습니다.`);
+      head.push(`${tag}법정 최대`, `${tag}계획안`);
+      const legal = A * far / 100, built = sum(floors);
+      [`${num(A * r.bcr / 100)}㎡ (건폐율 ${r.bcr}%)`, `${num(legal)}㎡ (용적률 ${far}%)`, r.bcr > 0 ? `최소 ${Math.ceil(far / r.bcr - 1e-9)}층 필요` : "", height,
+        `${parking(legal, r.parking)}대 (${r.parking}㎡당 1대)`, `${num(Seoul.landscape(A, legal))}㎡`].forEach((v, i) => rows[i].push(v, ""));
+      if (built < legal - 1) notes.push(`${tag}일조·이격·건축선을 반영하면 법정 최대 연면적의 ${num(built / legal * 100)}%(${num(built)}㎡)만 배치됩니다.`);
     }
-    notes.push("배치 가능 값은 입력한 이격·후퇴·층고를 적용한 이론상 최대입니다. 코어와 주차를 배치하면 줄어듭니다.");
     return { head, rows, notes, relaxed };
   }
 
@@ -1315,7 +1313,7 @@ const Heritage = (() => {
   }
   // height 계획 최고높이(m, 없으면 NaN), roof "flat" 평지붕 또는 "pitch" 경사지붕
   function judge({ heritage: v, zone }, height, roof) {
-    const name = zone.replace("구역", ""), s = v.std?.[name], out = (code, result, note = "") => ({ name: v.name, kind: v.kind, zone, code, result, note, source: v.src || v.newer || "", url: v.url || "", check: [v.check, v.newer && `${v.newer} 확인`].filter(Boolean).join(". ") });
+    const name = zone.replace("구역", ""), s = v.std?.[name], out = (code, result, note = "") => ({ name: v.name, kind: v.kind, zone, code, result, note, flat: s?.flat, source: v.src || v.newer || "", url: v.url || "", check: [v.check, v.newer && `${v.newer} 확인`].filter(Boolean).join(". ") });
     const small = v.b330?.includes(name) ? "한 변 25m 또는 건축면적 330㎡를 넘으면 개별검토" : "";
     if (!s) return out("U", "고시문 확인 필요", "이 구역의 기준을 아직 받지 못했습니다.");
     if (v.c32 && height >= 32) return out("C", "개별검토", "최고높이 32m 이상");
@@ -1381,7 +1379,7 @@ const Deck = (() => {
     table(s, 15, 36, [55, 335], [["항목", "내용"], ["대지위치", info.title], ["지번", m.parcels.map(p => p.jibun).join(", ")], ["계획용도", info.use], ["대지면적", `${nf(A)}㎡ (도면상 면적, 토지대장과 대조 필요)`],
       ["용도지역·지구", m.zoneNames.join(", ") || "확인하지 못함"], ["접한 도로 폭", [...new Set(m.fronts.map(f => Math.round(f.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "지적도에서 찾지 못함"],
       ["개별공시지가", m.parcels.filter(p => p.price).map(p => `${p.jibun}: ${nf(p.price, 0)}원/㎡`).join(" / ") || "자료 없음"], ["건축면적 한도", `${nf(A * r.bcr / 100)}㎡ (건폐율 ${r.bcr}%)`]], 14, 11);
-    const cap = Core.capacity(m), w = cap.relaxed ? [70, 80, 80, 80, 80] : [90, 150, 150];
+    const cap = Core.capacity(m, m.heightLimit), w = cap.relaxed ? [70, 80, 80, 80, 80] : [90, 150, 150];
     table(s, 15, 140, w, [["규모 검토", ...cap.head.slice(1)], ...cap.rows], 13, 10);
     rows(s, 15, 216, 390, 46, [...cap.notes, `주차는 지상 연면적을 ${r.parking}㎡당 1대로 계산했습니다.${cap.relaxed ? " 완화 용적률은 적용 대상인지 구청 확인이 필요합니다." : ""}`], 12, { color: GRAY });
     if (place) {
@@ -1811,9 +1809,22 @@ async function loadUses() {
   try { for (const pnu of need) d.uses[pnu] = await api.landUse(pnu); d.useError = ""; } catch (e) { d.useError = e.message; }
   if (d === data) update();
 }
+// 규모 검토의 높이 칸. 수치를 아는 제한은 수치를, 제한 지정만 확인되면 "확인 필요"를, 둘 다 없으면 빈 칸을 낸다.
+function heightLimit(m) {
+  const names = [...m.zoneNames, ...Zoning.notice(m).tables.flatMap(t => t.rows.flat())].join(" / "), hz = heritageData(m), out = [];
+  const flats = hz.hits.filter(h => h.flat > 0).sort((a, b) => a.flat - b.flat);
+  if (flats[0]) out.push(`${flats[0].flat}m (국가유산 허용기준 ${flats[0].name} ${flats[0].zone}, 평지붕)`, ...(hz.hits.some(h => !(h.flat > 0)) ? ["겹치는 다른 유산 구역 확인 필요"] : []));
+  else if (hz.hits.length || hz.listed) out.push("국가유산 허용기준 확인 필요");
+  if (/7층/.test(names)) out.push("7층 이하");
+  for (const [re, label] of [[/고도지구/, "고도지구"], [/지구단위계획/, "지구단위계획"], [/가로구역|최고높이/, "가로구역 최고높이"], [/대공방어|비행안전|고도제한/, "군사·비행 고도제한"]]) if (re.test(names)) out.push(`${label} 높이 확인 필요`);
+  if (!demo && !hz.ready) out.push(Heritage.failed ? "국가유산 자료 미확인" : "국가유산 자료 확인 중");
+  if (!demo && m.parcels.some(p => !m.uses?.[p.pnu])) out.push("토지이용계획 목록 미확인");
+  return out.join("\n");
+}
 function summary() {
   const f = (v, d = 1) => v.toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d }), m = model, A = m.site.getArea(), sum = a => a.reduce((t, v) => t + v.area, 0);
-  const cap = Core.capacity(m);
+  if (!demo && !Heritage.data && !Heritage.failed) Heritage.load().then(() => { if (model) summary(); });
+  const cap = Core.capacity(m, heightLimit(m));
   $("summary").innerHTML = `<div class="result"><dl><div><dt>대지</dt><dd>${esc(m.parcels.map(p => p.jibun).join(", "))}</dd></div><div><dt>대지면적</dt><dd>${f(A)}㎡</dd></div><div><dt>지역·지구</dt><dd>${esc(m.zoneNames.join(", ") || "확인 못함")}</dd></div><div><dt>접한 도로</dt><dd>${[...new Set(m.fronts.map(x => Math.round(x.width)))].sort((a, b) => b - a).map(w => `약 ${w}m`).join(", ") || "없음"}</dd></div></dl>
   <div><table class="cap"><caption>규모 검토</caption><thead><tr>${cap.head.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${cap.rows.map(([k, ...v]) => `<tr><th scope="row">${k}</th>${v.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="src">${cap.notes.join("<br>")}</p></div></div>${m.notes.length ? `<ul>${m.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}`;
 }
@@ -1865,7 +1876,7 @@ async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { if (!dxfParts().length) return say("DXF에 담을 도면을 하나 이상 고르세요.", "bad"); download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
-$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, place: await placeForDeck(), permit: (p => ({ ...p, staleText: p.stale.length ? staleNote(p.stale) : "" }))(permitData(model)), heritage: demo ? null : (await Heritage.load(), heritageData(model)), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
+$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, heightLimit: (demo || await Heritage.load(), heightLimit(model)), place: await placeForDeck(), permit: (p => ({ ...p, staleText: p.stale.length ? staleNote(p.stale) : "" }))(permitData(model)), heritage: demo ? null : (await Heritage.load(), heritageData(model)), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); if (!demo) syncLot(id, data.chosen.has(id)); update(); loadUses(); };
 $("sheet").addEventListener("click", e => { if (tab !== "map") return; const p = e.target.closest(".lot"); if (p) toggle(p); });
