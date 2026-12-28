@@ -34,6 +34,8 @@ nav{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}[role=tab]{border-co
 .heights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.heights button{width:100%;font-size:13px;padding:4px}.heights label{display:flex;align-items:center;gap:4px;margin:4px 0 0}.heights input{margin:0;padding:4px 6px}.heights small{margin:2px 0 0;min-height:18px}
 #review [aria-pressed=false],#reviewTop [aria-pressed=false]{color:var(--sub);background:#eceff2;text-decoration:line-through}#review [aria-pressed=false] i,#reviewTop [aria-pressed=false] i{opacity:.25}
 .heights i{display:inline-block;width:18px;margin-right:6px;vertical-align:middle;border-top:3px dashed var(--c)}
+#permit{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#permit h2{font-size:16px;margin:0 0 10px}#permit h3{font-size:14px;margin:18px 0 8px}#permit table{border-top:2px solid var(--sub);width:100%;border-collapse:collapse}#permit th,#permit td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top;font-weight:400}#permit th{background:#f5f6f7;text-align:center}
+.verdict{display:inline-block;padding:2px 12px;border-radius:3px;font-weight:700;white-space:nowrap;border:1px solid currentColor}.v-Y{color:#1B5E20;background:#E8F5E9}.v-N{color:#B71C1C;background:#FDECEA}.v-C{color:#8A5300;background:#FFF4DC}.v-U{color:#4A4F57;background:#ECEFF2}
 #notice{flex:1;min-height:0;overflow:auto;margin:16px 16px 0;background:var(--paper);border:1px solid var(--line);padding:16px}#notice h2{font-size:16px;margin:0 0 10px}#notice h3{font-size:14px;margin:0 0 8px}#noticeBody table{margin-bottom:20px;border-top:2px solid var(--sub);table-layout:fixed}
 #noticeBody th,#noticeBody td{border:1px solid var(--line);padding:12px;vertical-align:middle;text-align:left;font-weight:400}#noticeBody th{background:#f5f6f7;color:var(--ink);text-align:center}
 #summary .result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 28px;align-items:start}#summary dl{margin:0}#summary dt{flex-basis:76px}
@@ -62,7 +64,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
-<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">검토</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">대지 단면</button><button role="tab" data-tab="location">위치도</button></nav>
+<nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">검토</button><button role="tab" data-tab="permit">용도별 검토</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">대지 단면</button><button role="tab" data-tab="location">위치도</button></nav>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
 <div id="reviewTop" class="rv" hidden><div class="legend" role="group" aria-label="표시 항목"><button type="button" data-key="site" aria-pressed="true"><i class="district" style="--c:#C8102E"></i>대상 대지</button><button type="button" data-key="dims" aria-pressed="true"><i class="" style="--c:#C8102E"></i>치수</button><button type="button" data-key="envelope" aria-pressed="true"><i class="" style="--c:#2E7D32"></i>1층 건축 가능 영역</button><button type="button" data-key="setback" aria-pressed="true"><i class="district" style="--c:#E07B00"></i>건축선</button><button type="button" data-key="around" aria-pressed="true"><i class="" style="--c:#8A8F98"></i>주변 필지</button><button type="button" data-key="buildings" aria-pressed="true"><i class="" style="--c:#DDE1E6"></i>주변 건물</button><span><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div></div>
 <div id="review" class="rv" hidden><div class="heights"><div><button type="button" data-key="sun0" aria-pressed="true"><i style="--c:#1F5FBF"></i>일조 1</button><label><input type="number" id="h_0" min="0" step="0.1" value="10" aria-label="일조 1 건축물 높이(m)">m</label><small id="hn_0"></small></div><div><button type="button" data-key="sun1" aria-pressed="true"><i style="--c:#8E24AA"></i>일조 2</button><label><input type="number" id="h_1" min="0" step="0.1" value="17" aria-label="일조 2 건축물 높이(m)">m</label><small id="hn_1"></small></div><div><button type="button" data-key="sun2" aria-pressed="true"><i style="--c:#00838F"></i>일조 3</button><label><input type="number" id="h_2" min="0" step="0.1" value="20" aria-label="일조 3 건축물 높이(m)">m</label><small id="hn_2"></small></div><div><button type="button" data-key="sun3" aria-pressed="true"><i style="--c:#6D4C41"></i>일조 4</button><label><input type="number" id="h_3" min="0" step="0.1" value="25" aria-label="일조 4 건축물 높이(m)">m</label><small id="hn_3"></small></div><div><button type="button" data-key="sun4" aria-pressed="true"><i style="--c:#37474F"></i>일조 5</button><label><input type="number" id="h_4" min="0" step="0.1" value="30" aria-label="일조 5 건축물 높이(m)">m</label><small id="hn_4"></small></div></div>
@@ -70,6 +72,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <div id="terrain" hidden><div class="dirs" role="group" aria-label="단면 방향"><button type="button" data-dir="ns" aria-pressed="true">남북 단면</button><button type="button" data-dir="ew" aria-pressed="false">동서 단면</button><button type="button" id="fetchLevels">참고 지형 불러오기</button></div>
 <div class="levels"><label>남측 레벨 (m)<input type="number" step="0.01" id="z_s" placeholder="예: 12.50"></label><label>북측 레벨 (m)<input type="number" step="0.01" id="z_n" placeholder="예: 12.50"></label><label>서측 레벨 (m)<input type="number" step="0.01" id="z_w" placeholder="예: 12.50"></label><label>동측 레벨 (m)<input type="number" step="0.01" id="z_e" placeholder="예: 12.50"></label></div><small id="levelNote"></small></div>
 <div id="zoning" hidden></div>
+<div id="permit" hidden><h2>용도별 검토</h2><div id="permitBody"></div></div>
 <div id="notice" hidden><h2>검토 결과</h2><div id="summary"></div><h2>지역지구등 지정여부</h2><div id="noticeBody"></div></div>
 <div id="location" hidden><div class="dirs" role="group" aria-label="지도 범위"><button type="button" data-r="250" aria-pressed="false">반경 250m</button><button type="button" data-r="500" aria-pressed="true">반경 500m</button><button type="button" data-r="1000" aria-pressed="false">반경 1km</button><button type="button" data-r="1500" aria-pressed="false">1.5km</button><button type="button" data-r="2000" aria-pressed="false">2km</button><button type="button" data-r="3000" aria-pressed="false">3km</button><button type="button" data-r="4000" aria-pressed="false">4km</button><button type="button" data-r="5000" aria-pressed="false">5km</button><button type="button" id="reloadPlace">다시 불러오기</button></div>
 <div class="switches" role="group" aria-label="표시 항목"><button type="button" role="switch" data-item="site" aria-checked="true"><span class="knob" style="--c:#C8102E"></span>현위치</button><button type="button" role="switch" data-item="radius" aria-checked="true"><span class="knob" style="--c:#C8102E"></span>거리(반경)</button><button type="button" role="switch" data-item="facility" aria-checked="true"><span class="knob" style="--c:#6A1B9A"></span>주요시설</button><button type="button" role="switch" data-item="station" aria-checked="true"><span class="knob" style="--c:#1E2329"></span>지하철역</button><button type="button" role="switch" data-item="line" aria-checked="true"><span class="knob" style="--c:#00A84D"></span>지하철 노선</button><button type="button" role="switch" data-item="road" aria-checked="true"><span class="knob" style="--c:#B8BEC6"></span>도로</button><button type="button" role="switch" data-item="building" aria-checked="true"><span class="knob" style="--c:#DADDE2"></span>건물</button><button type="button" role="switch" data-item="green" aria-checked="true"><span class="knob" style="--c:#BFE0B8"></span>녹지·수계</button><span class="all"><button type="button" data-all="on">일괄 ON</button><button type="button" data-all="off">일괄 OFF</button></span></div><small id="placeNote" role="status"></small></div><p id="hint"></p></main>
@@ -1204,6 +1207,56 @@ node[railway=station]${at(Math.max(radius * 1.45, 1500))};out body;
   return { ITEMS, KINDS, toTM, fetchData, map, meters };
 })();
 
+// 용도지역에서 계획용도를 지을 수 있는지 판정한다. 근거는 국토계획법 시행령 별표(아래 개정일 판)다.
+// 가능: 시행령이 조례와 관계없이 허용. 불가: 시행령이 허용하지 않음. 조건부: 서울시 조례나 면적·도로 조건에 달림.
+// 서울시 도시계획 조례의 별표는 한글(hwp) 파일이라 읽지 못했으므로 조례에 맡긴 항목은 가능·불가로 단정하지 않는다.
+const Permit = (() => {
+  const LAW = "https://www.law.go.kr", ASOF = "2026-12-28";
+  const CATS = ["단독", "공동", "1종", "2종", "문화", "종교", "판매", "운수", "의료", "교육", "노유자", "수련", "운동", "업무", "숙박", "위락", "공장", "창고", "위험물", "자동차", "동식물", "자원순환", "교정", "국방", "방송통신", "발전", "묘지", "관광휴게", "장례", "야영장"];
+  const OF = { 단독주택: "단독", 다중주택: "단독", 다가구주택: "단독", 공관: "단독", 공동주택: "공동", 아파트: "공동", 연립주택: "공동", 다세대주택: "공동", 기숙사: "공동", "제1종 근린생활시설": "1종", "제2종 근린생활시설": "2종",
+    "문화 및 집회시설": "문화", 종교시설: "종교", 판매시설: "판매", 운수시설: "운수", 의료시설: "의료", 교육연구시설: "교육", 노유자시설: "노유자", 수련시설: "수련", 운동시설: "운동", 업무시설: "업무", 오피스텔: "업무", 숙박시설: "숙박", 위락시설: "위락", 공장: "공장", 창고시설: "창고",
+    "위험물 저장 및 처리시설": "위험물", "자동차 관련 시설": "자동차", "동물 및 식물 관련 시설": "동식물", "자원순환 관련 시설": "자원순환", 교정시설: "교정", "국방·군사시설": "국방", 방송통신시설: "방송통신", 발전시설: "발전", "묘지 관련 시설": "묘지", "관광 휴게시설": "관광휴게", 장례시설: "장례", "야영장 시설": "야영장" };
+  // 표기: "Y" 가능, "C" 조건부, "N" 불가. 뒤는 조건 설명.
+  const spread = (status, list, note = "") => Object.fromEntries(list.split(" ").map(c => [c, [status, note]]));
+  const ORD = "서울시 조례가 허용하는 경우에만 가능";
+  const house = extra => ({ ...spread("Y", "단독 공동 1종 종교 노유자"), 교육: ["C", "유치원·초·중·고는 가능, 그 밖의 교육연구시설은 조례"], ...spread("C", "문화 의료 수련 운동 공장 창고 위험물 자동차 동식물 교정 국방 방송통신 발전 야영장", ORD),
+    "2종": ["C", `단란주점·안마시술소는 불가. 나머지는 ${ORD}`], 판매: ["C", `바닥면적 2천㎡ 미만, 너비 15m 이상 도로에 접해야 하며 ${ORD}`], 문화: ["C", `관람장 제외, ${ORD}`], 의료: ["C", `격리병원 제외, ${ORD}`], 자동차: ["C", `주차장·세차장 등 일부만, ${ORD}`], ...extra });
+  const ban = (always, byOrd) => ({ ...Object.fromEntries(CATS.map(c => [c, ["Y", ""]])), ...byOrd, ...always });
+  const may = list => spread("C", list, "서울시 조례가 금지할 수 있음");
+  const TABLES = {
+    제1종전용주거지역: { no: 2, date: "2014.3.24", seq: "80240685", rows: { 단독: ["Y", "다가구주택은 조례"], "1종": ["Y", "바닥면적 1천㎡ 미만. 공중화장실·대피소·지역아동센터 등 일부는 조례"], ...spread("C", "공동 2종 문화 종교 교육 노유자 자동차", ORD),
+      공동: ["C", `연립·다세대만, ${ORD}`], "2종": ["C", `종교집회장만, ${ORD}`], 문화: ["C", `박물관·미술관 등 1천㎡ 미만, ${ORD}`], 종교: ["C", `1천㎡ 미만, ${ORD}`], 교육: ["C", `유치원·초·중·고만, ${ORD}`], 자동차: ["C", `주차장만, ${ORD}`] },
+      uses: { 다가구주택: ["C", ORD], 아파트: ["N", ""], 공동주택: ["C", `아파트는 불가, 연립·다세대만 ${ORD}`], 기숙사: ["N", ""] } },
+    제2종전용주거지역: { no: 3, date: "2014.1.14", seq: "153497689", rows: { ...spread("Y", "단독 공동"), "1종": ["Y", "바닥면적 1천㎡ 미만만 가능"], "2종": ["C", `종교집회장만, ${ORD}`], 문화: ["C", `박물관·미술관 등 1천㎡ 미만, ${ORD}`], 종교: ["C", `1천㎡ 미만, ${ORD}`], 교육: ["C", `유치원·초·중·고만, ${ORD}`], 노유자: ["C", ORD], 자동차: ["C", `주차장만, ${ORD}`] } },
+    제1종일반주거지역: { no: 4, date: "2021.1.5", seq: "105098023", note: "4층 이하만 가능", rows: { ...spread("Y", "단독 1종 노유자"), 공동: ["Y", "아파트는 불가"], 교육: ["C", "유치원·초·중·고는 가능, 그 밖은 조례"],
+      ...spread("C", "종교 수련 창고 위험물 동식물 교정 국방 방송통신 발전 야영장 공장", ORD), "2종": ["C", `단란주점·안마시술소는 불가. 나머지는 ${ORD}`], 문화: ["C", `공연장·관람장 제외, ${ORD}`], 판매: ["C", `일부 소매시설만(2천㎡ 미만, 도로 조건), ${ORD}`], 의료: ["C", `격리병원 제외, ${ORD}`], 운동: ["C", `옥외 철탑 골프연습장 제외, ${ORD}`], 업무: ["C", `오피스텔(3천㎡ 미만)만, ${ORD}`], 자동차: ["C", `주차장·세차장만, ${ORD}`] },
+      uses: { 아파트: ["N", ""], 업무시설: ["C", `오피스텔(3천㎡ 미만)만 ${ORD}. 일반 업무시설은 불가`] } },
+    제2종일반주거지역: { no: 5, date: "2021.7.6", seq: "114685007", rows: house({ 업무: ["C", `바닥면적 3천㎡ 미만, ${ORD}`] }) },
+    제3종일반주거지역: { no: 6, date: "2021.7.6", seq: "114685015", rows: house({ 업무: ["C", `바닥면적 3천㎡ 이하, ${ORD}`] }) },
+    준주거지역: { no: 7, date: "2019.3.19", seq: "105616163", cannot: true, rows: ban(spread("N", "위락 자원순환 묘지"), { ...may("문화 운수 공장 창고 위험물 자동차 동식물 교정 국방 발전 관광휴게 장례"),
+      "2종": ["C", "단란주점 불가, 안마시술소는 조례가 금지할 수 있음"], 판매: ["C", "일반게임제공업 불가, 나머지는 조례가 금지할 수 있음"], 의료: ["C", "격리병원 불가"], 숙박: ["C", "생활숙박시설만 조건부(주거지와 차단 또는 이격), 일반숙박은 불가"] }) },
+    중심상업지역: { no: 8, date: "2023.5.15", seq: "131164025", cannot: true, rows: ban(spread("N", "동식물 자원순환 묘지"), { ...may("의료 교육 수련 창고 교정 관광휴게 장례 야영장"),
+      단독: ["C", "단독주택만 짓는 것은 불가, 다른 용도와 복합은 조례 확인"], 공동: ["C", "주거 비율 90% 미만(조례가 더 낮게 정하면 그 비율)인 복합건축물 외에는 불가"], 숙박: ["C", "주거지역과 차단 또는 이격해야 가능"], 위락: ["C", "주거지역과 차단 또는 이격해야 가능"], 공장: ["C", "인쇄 등 일부 업종만 조건부"], 위험물: ["C", "버스차고지 밖 LPG·고압가스 충전소는 불가"], 자동차: ["C", "폐차장 불가, 나머지는 조례가 금지할 수 있음"] }) },
+    일반상업지역: { no: 9, date: "2021.7.6 (조례 위임 항목은 2019.3.19 판)", seq: "113105481", cannot: true, rows: ban(spread("N", "자원순환 묘지"), { ...may("단독 공동 수련 교정 야영장"),
+      공동: ["C", "주거 비율 90% 미만(조례 비율)인 복합건축물은 가능, 그 외는 조례가 금지할 수 있음"], 숙박: ["C", "주거지역과 차단 또는 이격해야 가능"], 위락: ["C", "주거지역과 차단 또는 이격해야 가능"], 공장: ["C", "일부 업종 불가, 나머지는 조례가 금지할 수 있음"], 위험물: ["C", "버스차고지 밖 LPG·고압가스 충전소 불가, 나머지는 조례가 금지할 수 있음"], 자동차: ["C", "폐차장 불가, 일부는 조례가 금지할 수 있음"], 동식물: ["C", "일부 불가, 나머지는 조례가 금지할 수 있음"] }) },
+    근린상업지역: { no: 10, date: "2019.3.19", seq: "105619221", cannot: true, rows: ban(spread("N", "자원순환 묘지"), { ...may("문화 위락 창고 교정 국방 발전 관광휴게"),
+      공동: ["C", "주거 비율 90% 미만(조례 비율)인 복합건축물은 가능, 그 외는 조례가 금지할 수 있음"], 판매: ["C", "바닥면적 3천㎡ 미만은 가능, 이상은 조례가 금지할 수 있음"], 운수: ["C", "바닥면적 3천㎡ 미만은 가능, 이상은 조례가 금지할 수 있음"], 의료: ["C", "격리병원 불가"], 숙박: ["C", "주거지역과 차단 또는 이격해야 가능"], 위락: ["C", "주거지역과 차단 또는 이격해야 하며 조례가 금지할 수 있음"], 공장: ["C", "일부 업종 불가, 나머지는 조례가 금지할 수 있음"], 위험물: ["C", "일부 충전소 불가, 나머지는 조례가 금지할 수 있음"], 자동차: ["C", "일부 불가, 일부는 조례가 금지할 수 있음"], 동식물: ["C", "일부 불가, 나머지는 조례가 금지할 수 있음"] }) },
+  };
+  const LABEL = { Y: "가능", C: "조건부", N: "불가", U: "확인 필요" };
+  const lawUrl = t => `${LAW}/LSW/flDownload.do?flSeq=${t.seq}`;
+  // zone 용도지역 이름, use 계획용도, ordinance 서울시 조례 별표 {title, url} 또는 null
+  function judge(zone, use, ordinance) {
+    const t = TABLES[zone], cat = OF[use], base = { zone, use, ordinance };
+    if (!cat) return { ...base, code: "U", label: LABEL.U, note: "목록에 있는 용도를 고르면 판정합니다.", law: null };
+    if (!t) return { ...base, code: "U", label: LABEL.U, note: "이 용도지역의 시행령 별표 원문을 확인하지 못했습니다.", law: null };
+    const [code, why] = t.uses?.[use] || t.rows[cat] || ["N", ""];
+    const fallback = code === "Y" ? (t.cannot ? "시행령의 건축 금지 목록에 없음" : "시행령이 조례와 관계없이 허용") : code === "N" ? (t.cannot ? "시행령이 금지" : "시행령의 허용 목록에 없음") : "";
+    return { ...base, code, label: LABEL[code], note: [why || fallback, t.note && code !== "N" ? t.note : ""].filter(Boolean).join(". "),
+      law: { title: `국토계획법 시행령 별표${t.no} (개정 ${t.date}), 제71조 관련`, url: lawUrl(t) } };
+  }
+  return { judge, TABLES, OF, CATS, LABEL, ASOF };
+})();
+
 // A3 가로 PPT. 도면은 편집할 수 있는 도형으로, 표준 축척에 맞춰 그린다. 길이 단위는 mm.
 const Deck = (() => {
   const SCALES = [100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 3000, 5000, 8000, 10000, 15000, 20000, 30000, 40000, 50000, 60000];
@@ -1284,6 +1337,15 @@ const Deck = (() => {
       s.addTable([[head("지역지구등 지정여부", { rowspan: 2 }), head(Zoning.NOTICE_HEADS[0]), list(t.rows[0])], [head(Zoning.NOTICE_HEADS[1]), list(t.rows[1])], [head(Zoning.NOTICE_HEADS[2], { colspan: 2 }), list(t.rows[2])]],
         { x: IN(15), y: IN(36), w: IN(390), colW: [65, 80, 245].map(IN), rowH: IN(36), fontFace: FONT, fontSize: 13, color: INK, valign: "middle", margin: .1, border: { type: "solid", pt: .75, color: "B9BEC6" } });
       text(s, 15, 262, 390, 7, n9.official ? "출처: 브이월드 토지이용계획 속성조회. 추가기재 문구와 지정기간은 빠질 수 있습니다." : "출처: 브이월드 도형 겹침 계산. 다른 법령의 지정 사항은 빠져 있을 수 있습니다.", 11, { color: GRAY });
+    }
+    if (m.permit?.results.length) {
+      s = slide("용도별 검토");
+      const link = l => ({ text: l.title, options: { hyperlink: { url: l.url }, breakLine: true } });
+      s.addTable([[head("용도지역"), head("가/부"), head("검토 내용"), head("관련 근거")], ...m.permit.results.map(r => [cell(r.zone), cell(r.label, { bold: true, align: "center", color: { Y: "1B5E20", N: "B71C1C", C: "8A5300", U: "4A4F57" }[r.code] }), cell(`${r.use}\n${r.note}`),
+        cell([r.law?.title, r.ordinance && `서울시 도시계획 조례 별표: ${r.ordinance.title}`].filter(Boolean).join("\n") || "확인된 근거 없음")])],
+        { x: IN(15), y: IN(36), w: IN(390), colW: [62, 28, 160, 140].map(IN), rowH: IN(18), fontFace: FONT, fontSize: 12, color: INK, valign: "middle", margin: .1, border: { type: "solid", pt: .75, color: "D5D9DE" } });
+      if (m.permit.others.length) text(s, 15, 236, 390, 16, `추가 확인할 지구·구역: ${m.permit.others.join(", ")}`, 12);
+      text(s, 15, 262, 390, 12, `법령 확인일 ${Permit.ASOF}. 서울시 조례 별표는 반영하지 못해 조례 위임 항목은 '조건부'로 표시했습니다. 허가 가능 여부는 구청 확인이 필요합니다.`, 10, { color: GRAY });
     }
     s = slide("건축선과 정북일조 검토"); const off = m.reviewOff || new Set(); drawing(s, Draw.reviewSheet(m, frame, off), Core.bounds(site.buffer(8)), 15, 34, 265, 232);
     table(s, 295, 36, [55, 55], [["건물 높이", "정북 이격"], ...(m.heights || Draw.SUN).filter((h, i) => h > 0 && !off.has(`sun${i}`)).map(h => [`${h}m`, env.sun ? `${+Seoul.sunDistance(h).toFixed(2)}m` : "-"])], 13, 9);
@@ -1501,7 +1563,7 @@ function svg(shapes, b, pick, unit) {
 }
 function draw() {
   document.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", t.dataset.tab === tab));
-  $("terrain").hidden = tab !== "section" || !model; $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("location").hidden = tab !== "location" || !model; $("zoning").hidden = tab !== "zoning"; $("notice").hidden = tab !== "notice"; $("sheet").hidden = ["zoning", "notice"].includes(tab);
+  $("terrain").hidden = tab !== "section" || !model; $("review").hidden = $("reviewTop").hidden = tab !== "review" || !model; $("location").hidden = tab !== "location" || !model; $("zoning").hidden = tab !== "zoning"; $("notice").hidden = tab !== "notice"; $("permit").hidden = tab !== "permit"; $("sheet").hidden = ["zoning", "notice", "permit"].includes(tab);
   $("sheet").classList.toggle("split", tab === "section" && !!model);
   if (!data) return;
   const hint = { map: "필지를 누르면 대지에 넣거나 뺄 수 있습니다.", review: "녹색은 1층 영역, 주황 점선은 건축선, 나머지 색 점선은 입력한 높이의 일조 제한선입니다.", section: "오른쪽 지적도를 누르거나 끌면 단면선 A-A'가 움직입니다. 방향키로도 옮길 수 있습니다.", location: "지도는 OpenStreetMap 자료로 그렸습니다(© OpenStreetMap contributors). 시설과 거리(직선)는 현장과 대조하세요.", notice: "규모는 이론상 최대값이고, 지정여부 표는 참고 자료입니다. 발급받은 확인서와 대조하세요.", zoning: "브이월드 자료로 그린 참고 도면입니다. 법적 효력이 있는 토지이용계획확인서가 아닙니다." }; $("hint").textContent = hint[tab];
@@ -1510,6 +1572,7 @@ function draw() {
     $("sheet").innerHTML = svg([...Draw.ground(m, f), ...(model ? Draw.outline("SITE", model.site) : [])], view, data.all.filter(p => p.jimok !== "도" && p.geom.intersects(f)));
   } else if (tab === "zoning") zoningView();
   else if (tab === "notice") noticeView();
+  else if (tab === "permit") permitView();
   else if (tab === "location") placeView();
   else if (!model) $("sheet").innerHTML = "";
   else if (tab === "review") {
@@ -1526,6 +1589,23 @@ function draw() {
   }
 }
 const eumLinks = m => demo ? "" : m.parcels.map(p => `<a target="_blank" rel="noopener" href="https://www.eum.go.kr/web/ar/lu/luLandDet.jsp?mode=search&isNoScr=script&pnu=${encodeURIComponent(p.pnu)}">${esc(p.jibun)} 토지이음에서 대조</a>`).join(" · ");
+// 대지의 용도지역마다 계획용도를 판정하고, 더 확인할 지구·구역을 모은다.
+function permitData(m) {
+  const names = [...new Set(m.zoneNames.filter(n => /지역$/.test(n) && !/도시지역/.test(n) && /(주거|상업|공업|녹지|관리|농림|자연환경)/.test(n)))];
+  const use = info().use, db = Seoul.db?.zones || {};
+  const results = names.map(n => Permit.judge(n, use, db[n]?.useTable || null));
+  const others = [...new Set(Zoning.notice(m).tables.flatMap(t => t.rows.flat()))].filter(n => /(지구|구역)/.test(n) && !/용도지역/.test(n));
+  return { use, results, others };
+}
+function permitView() {
+  if (!model) { $("permitBody").innerHTML = ""; return; }
+  const d = permitData(model), a = (l, t) => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(t || l.title)}</a>`;
+  const seoulTable = r => r.ordinance ? a({ url: r.ordinance.url.replace("http:", "https:") }, `서울시 도시계획 조례 별표: ${r.ordinance.title} (hwp)`) : "";
+  $("permitBody").innerHTML = (d.results.length ? `<table><colgroup><col style="width:18%"><col style="width:96px"><col><col style="width:30%"></colgroup><thead><tr><th scope="col">용도지역</th><th scope="col">가/부</th><th scope="col">검토 내용</th><th scope="col">관련 근거</th></tr></thead><tbody>${d.results.map(r =>
+    `<tr><td>${esc(r.zone)}</td><td><span class="verdict v-${r.code}">${r.label}</span></td><td><b>${esc(r.use)}</b><br>${esc(r.note)}</td><td>${[r.law ? a(r.law) : "", seoulTable(r)].filter(Boolean).join("<br>") || "확인된 근거 없음"}</td></tr>`).join("")}</tbody></table>` : "<p>용도지역을 확인하지 못해 판정할 수 없습니다.</p>") +
+    (d.others.length ? `<h3>추가로 확인할 지구·구역</h3><p>${d.others.map(esc).join(", ")}</p><p class="src">지구·구역이나 지구단위계획은 위 판정보다 용도를 더 제한할 수 있습니다. 해당 지침과 조례를 확인하세요.</p>` : "") +
+    `<p class="src">법령 확인일 ${Permit.ASOF}. 서울시 조례 별표는 아직 반영하지 못해 조례에 맡긴 항목은 '조건부'로 표시합니다. 허가 가능 여부는 구청 확인이 필요합니다.</p>`;
+}
 function noticeView() {
   if (!model) { $("noticeBody").innerHTML = ""; return; }
   const n = Zoning.notice(model), cell = list => list.map(esc).join(" , ") || "확인된 내용 없음";
@@ -1662,7 +1742,7 @@ async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { if (!dxfParts().length) return say("DXF에 담을 도면을 하나 이상 고르세요.", "bad"); download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
-$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, place: await placeForDeck(), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
+$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, place: await placeForDeck(), permit: permitData(model), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); if (!demo) syncLot(id, data.chosen.has(id)); update(); loadUses(); };
 $("sheet").addEventListener("click", e => { if (tab !== "map") return; const p = e.target.closest(".lot"); if (p) toggle(p); });
