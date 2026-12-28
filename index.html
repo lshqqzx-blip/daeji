@@ -1213,6 +1213,8 @@ node[railway=station]${at(Math.max(radius * 1.45, 1500))};out body;
 const Permit = (() => {
   const DB = PERMIT_DB, LABEL = { Y: "가능", C: "조건부", N: "불가", U: "확인 필요" };
   const SINGLE = ["단독주택", "다중주택", "공관", "다가구주택", "아파트", "연립주택", "다세대주택", "기숙사", "오피스텔"];
+  // 별표 파일 주소는 개정본마다 달라지므로, 항상 현행을 보여 주는 국가법령정보센터의 법령·조례 화면으로 연결한다.
+  const page = basis => encodeURI("https://www.law.go.kr/" + (/조례/.test(basis) ? "자치법규/서울특별시도시계획조례" : /관광진흥법/.test(basis) ? "법령/관광진흥법" : "법령/국토의계획및이용에관한법률시행령"));
   // 계획용도 이름에 해당하는 세부 용도
   function keys(use) {
     if (SINGLE.includes(use)) return [use];
@@ -1223,7 +1225,7 @@ const Permit = (() => {
   function judge(zone, use) {
     const i = DB.zones.indexOf(zone), found = keys(use), s = n => DB.strings[n];
     if (i < 0 || !found.length) return { zone, use, code: "U", label: LABEL.U, note: found.length ? "이 용도지역의 자료가 없습니다." : "목록에 있는 용도를 고르면 판정합니다.", items: [], laws: [], floors: "" };
-    const items = found.map(k => { const u = DB.uses[k], [code, basis, cond, url, floors] = u.z[i]; return { name: u.name, size: u.note, code, label: LABEL[code], basis: s(basis), cond: s(cond), url: s(url), floors: s(floors) }; });
+    const items = found.map(k => { const u = DB.uses[k], [code, basis, cond, , floors] = u.z[i]; return { name: u.name, size: u.note, code, label: LABEL[code], basis: s(basis), cond: s(cond), url: page(s(basis)), floors: s(floors) }; });
     const by = c => items.filter(x => x.code === c).map(x => x.name), codes = new Set(items.map(x => x.code));
     const code = codes.size === 1 ? items[0].code : "C";
     const note = items.length === 1 ? items[0].cond || (code === "Y" ? "건축할 수 있습니다." : code === "N" ? "건축할 수 없습니다." : "") :
@@ -1713,7 +1715,7 @@ function summary() {
 function lawInfo() {
   const d = Seoul.db, z = model?.picked?.names || [];
   $("law").innerHTML = `서울시 조례 기준, 데이터 갱신일 ${esc(d.updated)}<br>` + Object.values(d.sources).map(s => `<a target="_blank" rel="noopener" href="${esc(encodeURI(s.url))}">${esc(s.name.replace("서울특별시 ", ""))}</a> (시행 ${esc(s.effective)})`).join("<br>") +
-    z.map(n => d.zones[n].useTable).filter(Boolean).map(t => `<br><a target="_blank" rel="noopener" href="${esc(t.url.replace("http:", "https:"))}">${esc(t.title.split("(")[0])} 별표</a>`).join("");
+    z.map(n => d.zones[n].useTable).filter(Boolean).map(t => `<br><a target="_blank" rel="noopener" href="${esc(encodeURI(d.sources.plan.url))}">${esc(t.title.split("(")[0])} 별표</a>`).join("");
 }
 function update() {
   if (!data) return;
