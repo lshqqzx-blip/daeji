@@ -1056,6 +1056,12 @@ const Place = (() => {
   const KINDS = [["대학", /^(university|college)$/, "1565C0"], ["학교", /^school$/, "1565C0"], ["병원", /^hospital$/, "C62828"], ["공공기관", /^(townhall|police|fire_station|post_office|community_centre|government)$/, "6A1B9A"],
     ["도서관", /^library$/, "00695C"], ["대형상가", /^(department_store|mall)$/, "E65100"], ["공원", /^park$/, "2E7D32"]];
 
+  // 수도권 전철 노선 이름과 색. 지도 자료에 색이 없으면 이 색을 쓴다. 신분당선은 분당선보다 먼저 본다.
+  const RAIL = [["신분당", /신분당/, "D4003B"], ["수인분당", /수인|분당/, "F5A200"], ["경의중앙", /경의|중앙선/, "77C4A3"], ["경춘", /경춘/, "0C8E72"], ["공항철도", /공항/, "0090D2"], ["경강", /경강/, "0054A6"],
+    ["서해", /서해선/, "8FC31F"], ["우이신설", /우이/, "B7C452"], ["신림", /신림선/, "6789CA"], ["GTX-A", /GTX|광역급행철도/, "9A6292"], ["1", /(^|[^0-9])1호선/, "0052A4"], ["2", /(^|[^0-9])2호선/, "00A84D"], ["3", /(^|[^0-9])3호선/, "EF7C1C"],
+    ["4", /(^|[^0-9])4호선/, "00A5DE"], ["5", /(^|[^0-9])5호선/, "996CAC"], ["6", /(^|[^0-9])6호선/, "CD7C2F"], ["7", /(^|[^0-9])7호선/, "747F00"], ["8", /(^|[^0-9])8호선/, "E6186C"], ["9", /(^|[^0-9])9호선/, "BDB092"]];
+  const rail = t => RAIL.find(([, re]) => re.test([t.name, t["name:ko"], t.ref].join(" ")));
+  const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy); };
   // 경위도 → EPSG:5186
   function toTM(lon, lat) {
     const a = 6378137, f = 1 / 298.257222101, e2 = f * (2 - f), ep2 = e2 / (1 - e2), R = Math.PI / 180, p = lat * R, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p);
@@ -1076,7 +1082,8 @@ const Place = (() => {
 ${radius > 500 ? "" : ` way[building]${at(radius * 1.45)};`}
  way[natural=water]${at(radius * 1.45)};way[waterway~"^(river${radius > 2000 ? "" : "|stream"})$"]${at(radius * 1.45)};way[leisure=park]${at(radius * 1.45)};);out tags geom;
 rel[natural=water]${at(radius * 1.45)};out body geom;
-rel[route~"^(subway|light_rail)$"]${at(Math.max(radius * 1.45, 1500))};out body geom(${bbox});
+rel[route~"^(subway|light_rail|train)$"]${at(Math.max(radius * 1.45, 1500))};out body geom(${bbox});
+way[railway~"^(subway|light_rail|rail)$"][name~"분당|수인|경의|중앙선|경춘|공항|경강|서해선|우이|신림선|GTX|광역급행|호선"][!service]${at(Math.max(radius * 1.45, 1500))};out body geom(${bbox});
 node[railway=station]${at(Math.max(radius * 1.45, 1500))};out body;
 (${places});out tags center;`;
   }
@@ -1120,8 +1127,16 @@ node[railway=station]${at(Math.max(radius * 1.45, 1500))};out body;
         continue;
       }
       if (e.type === "relation" && t.route) {
-        const name = t.ref || t.name || "지하철", color = /^#[0-9a-f]{6}$/i.test(t.colour) ? t.colour.slice(1) : "546E7A";
+        const known = rail(t), train = t.route === "train";
+        if (train && (!known || /KTX|SRT|ITX|무궁화|새마을|누리로|고속/i.test(t.name || ""))) continue; // 전철이 아닌 열차는 뺀다
+        const name = known ? known[0] : t.ref || t.name || "지하철", color = /^#[0-9a-f]{6}$/i.test(t.colour) ? t.colour.slice(1) : known ? known[2] : "546E7A";
         for (const m of e.members || []) if (m.type === "way" && !/platform/.test(m.role) && !seenLine.has(m.ref)) { seenLine.add(m.ref); for (const pts of runs(m.geometry)) d.lines.push({ name, color, pts }); }
+        continue;
+      }
+      // 노선 묶음에 빠져 있는 선로는 선로 이름으로 보탠다.
+      if (e.type === "way" && t.railway) {
+        const known = rail(t);
+        if (known && !seenLine.has(e.id)) { seenLine.add(e.id); for (const pts of runs(e.geometry)) d.lines.push({ name: known[0], color: known[2], pts }); }
         continue;
       }
       if (e.type === "node" && t.railway === "station") { if (t.name && !seen.has(`s${t.name}`)) { seen.add(`s${t.name}`); const at = tm(e); d.stations.push({ name: t.name, at, dist: far(at) }); } continue; }
@@ -1138,7 +1153,7 @@ node[railway=station]${at(Math.max(radius * 1.45, 1500))};out body;
       if (g && kind && t.name && !seen.has(t.name)) { seen.add(t.name); const at = tm(g); d.facilities.push({ name: t.name, kind: kind[0], color: kind[2], at, dist: far(at) }); }
     }
     // 역에서 150m 안을 지나는 노선을 그 역의 노선으로 본다.
-    for (const s of d.stations) s.lines = [...new Set(d.lines.filter(l => l.pts.some(p => Math.hypot(p[0] - s.at[0], p[1] - s.at[1]) < 150)).map(l => l.name))];
+    for (const s of d.stations) s.lines = [...new Set(d.lines.filter(l => l.pts.some((p, i) => i && segDist(s.at, l.pts[i - 1], p) < 200)).map(l => l.name))];
     d.stations.sort((a, b) => a.dist - b.dist); d.facilities.sort((a, b) => a.dist - b.dist);
     return d;
   }
