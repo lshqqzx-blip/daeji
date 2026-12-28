@@ -1625,6 +1625,11 @@ function permitData(m) {
 }
 const staleNote = list => `판정 자료를 만든 뒤 ${list.join(", ")}이(가) 개정됐습니다. 원문을 다시 확인하세요.`;
 const UNIT_NOTE = "지구단위계획구역입니다. 아래 용도지역 결과는 최종이 아니며, 해당 구역의 지구단위계획 지침(허용·불허 용도)이 우선합니다.";
+// 국가유산 보존관리지도를 필지번호로 연다. 사용자가 눌러서 확인하는 링크다.
+function heritageLinks(m) {
+  const list = m.parcels.filter(p => /^\d{19}$/.test(p.pnu));
+  return list.length ? `<h3>국가유산 허용기준 확인</h3><ul>${list.map(p => `<li><a target="_blank" rel="noopener" href="https://gis-heritage.go.kr/eumAPI.do?eumParam=${p.pnu}">${esc(p.jibun)} 국가유산 보존관리지도 열기</a></li>`).join("")}</ul><p class="src">보존지역 안에서 허용기준 이내의 공사는 약식영향진단이 생략되고, 기준을 넘으면 진단을 받습니다. 기준을 넘는다고 바로 불가한 것은 아닙니다(문화유산법 제13조).</p>` : "";
+}
 function permitView() {
   if (!model) { $("permitBody").innerHTML = ""; return; }
   const d = permitData(model), a = l => `<a target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.title)}</a>`, badge = r => `<span class="verdict v-${r.code}">${r.label}</span>`;
@@ -1636,6 +1641,7 @@ function permitView() {
         `<tr><td>${esc(x.name)}</td><td>${badge(x)}</td><td>${esc([x.cond, x.size].filter(Boolean).join(" · "))}</td><td>${a({ title: x.basis, url: x.url })}</td></tr>`).join("")}</tbody></table>`).join("") : "<p>용도지역을 확인하지 못해 판정할 수 없습니다.</p>") +
     (d.others.length ? `<h3>이 대지의 지구·구역</h3><p>${d.others.map(esc).join(", ")}</p>` : "") +
     (d.limits.length ? `<table><colgroup><col style="width:24%"><col><col style="width:30%"></colgroup>${head(["지구·구역", "제한 내용", "근거"])}<tbody>${d.limits.map(x => `<tr><td>${esc(x.title)}</td><td>${esc([x.banned, x.note].filter(Boolean).join(" / "))}</td><td>${esc(x.basis)}</td></tr>`).join("")}</tbody></table>` : "") +
+    heritageLinks(model) +
     `<p class="src">자료 확인일 ${Permit.ASOF}. 국토계획법 시행령과 서울시 도시계획 조례의 별표를 기준으로 했습니다. 지구·구역 제한은 가/부에 자동으로 반영하지 않습니다. 허가 가능 여부는 구청 확인이 필요합니다.</p>`;
 }
 function noticeView() {
