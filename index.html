@@ -56,7 +56,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 </style></head><body>
 <aside><h1>대지분석</h1>
 <form id="form"><label for="addr">지번 (여러 필지는 + 버튼으로 추가)</label><div class="row"><input id="addr" required placeholder="서울특별시 강남구 도곡동 544-5"><button type="button" id="addLot" aria-label="필지 입력칸 추가">+</button></div><div id="extra"></div>
-<label for="use">계획용도</label><div class="combo"><input id="use" value="근린생활시설" placeholder="용도 또는 초성 (예: ㄱㄹ)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="useList" aria-autocomplete="list"><ul id="useList" role="listbox" hidden></ul></div><button class="main" id="go">분석하기</button><button type="button" class="plain" id="demo">가상 대지로 미리보기</button>
+<label for="use">계획용도</label><div class="combo"><input id="use" value="제1종 근린생활시설" placeholder="용도 또는 초성 (예: ㄱㄹ)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="useList" aria-autocomplete="list"><ul id="useList" role="listbox" hidden></ul></div><button class="main" id="go">분석하기</button><button type="button" class="plain" id="demo">가상 대지로 미리보기</button>
 <details id="setup" open><summary>브이월드 연결</summary><label>인증키<input id="key" type="password" autocomplete="off"></label>
 <label><input type="checkbox" id="remember">이 브라우저에 입력값과 인증키 저장</label><small>인증키는 브이월드 조회에만 쓰입니다. 여럿이 쓰는 PC에서는 저장하지 마세요.</small><details id="advanced"><summary>고급 설정</summary><label>인증키에 등록한 서비스 주소<input id="domain" placeholder="등록하지 않았으면 비워 두세요"></label></details></details></form>
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
@@ -908,7 +908,7 @@ const Zoning = (() => {
 
 // 계획용도 목록(건축법 시행령 별표1의 용도 분류)과 일부 글자·초성 검색.
 const Uses = (() => {
-  const LIST = ["단독주택", "다중주택", "다가구주택", "공관", "공동주택", "아파트", "연립주택", "다세대주택", "기숙사", "제1종 근린생활시설", "제2종 근린생활시설", "근린생활시설",
+  const LIST = ["단독주택", "다중주택", "다가구주택", "공관", "공동주택", "아파트", "연립주택", "다세대주택", "기숙사", "제1종 근린생활시설", "제2종 근린생활시설",
     "문화 및 집회시설", "종교시설", "판매시설", "운수시설", "의료시설", "교육연구시설", "노유자시설", "수련시설", "운동시설", "업무시설", "오피스텔", "숙박시설", "위락시설", "공장", "창고시설",
     "위험물 저장 및 처리시설", "자동차 관련 시설", "동물 및 식물 관련 시설", "자원순환 관련 시설", "교정시설", "국방·군사시설", "방송통신시설", "발전시설", "묘지 관련 시설", "관광 휴게시설", "장례시설", "야영장 시설"];
   const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", PAIR = { ㄳ: "ㄱㅅ", ㄵ: "ㄴㅈ", ㄶ: "ㄴㅎ", ㄺ: "ㄹㄱ", ㄻ: "ㄹㅁ", ㄼ: "ㄹㅂ", ㄽ: "ㄹㅅ", ㄾ: "ㄹㅌ", ㄿ: "ㄹㅍ", ㅀ: "ㄹㅎ", ㅄ: "ㅂㅅ" };
@@ -1628,7 +1628,8 @@ async function run(ev) {
 
   } catch (e) { say(e.message, "bad"); } finally { $("go").disabled = false; }
 }
-const info = () => { const d = new Date(); return { title: demo ? "가상 대지" : addrText(), use: $("use").value.trim() || "근린생활시설", demo, date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; };
+const oldUse = () => { if ($("use").value === "근린생활시설") $("use").value = "제1종 근린생활시설"; };
+const info = () => { const d = new Date(); return { title: demo ? "가상 대지" : addrText(), use: $("use").value.trim() || "제1종 근린생활시설", demo, date: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` }; };
 const fileName = ext => `대지분석_${info().title.replace(/[\\/:*?"<>|]/g, "_")}.${ext}`;
 const dxfBoxes = () => [...document.querySelectorAll("#dxfParts input")];
 const dxfParts = () => dxfBoxes().filter(i => i.checked).map(i => i.value);
@@ -1702,6 +1703,6 @@ $("location").addEventListener("click", e => {
 });
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
-load(); lawInfo(); draw(); Seoul.ready.then(() => { lawInfo(); update(); });
+load(); oldUse(); lawInfo(); draw(); Seoul.ready.then(() => { lawInfo(); update(); });
 
 $("cautions").innerHTML = CAUTIONS.map(c => `<li>${c}</li>`).join("");</script></body></html>
