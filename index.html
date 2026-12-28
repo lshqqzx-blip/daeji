@@ -16,7 +16,7 @@ button:hover:not(:disabled){background:#f3f5f7}button:disabled{color:#949ba4;bor
 .row{display:flex;gap:6px;margin:4px 0 8px}.row input{margin:0;min-width:0}.row button{flex:0 0 38px;padding:0;font-size:20px;line-height:1}#extra+label{margin:4px 0 0}
 .combo{position:relative;margin:4px 0 12px}.combo input{margin:0}.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;max-height:280px;overflow:auto;margin:2px 0 0;padding:4px 0;list-style:none;background:#fff;border:1px solid #aeb5be;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
 .combo li{padding:6px 10px;cursor:pointer}.combo li:hover,.combo li[aria-selected=true]{background:#e8eef9}.combo li.none{color:var(--sub);cursor:default}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}summary{cursor:pointer;font-weight:700;margin-bottom:10px}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}summary{cursor:pointer;font-weight:700;margin-bottom:10px}#advanced{border:0;margin:10px 0 0;padding:0}#advanced summary{font-weight:400;font-size:13px;color:var(--sub);margin:0}
 #rules{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}
 small{display:block;color:var(--sub);font-size:12px;margin:-4px 0 12px}
 main{display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -57,8 +57,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <aside><h1>대지분석</h1>
 <form id="form"><label for="addr">지번 (여러 필지는 + 버튼으로 추가)</label><div class="row"><input id="addr" required placeholder="서울특별시 강남구 도곡동 544-5"><button type="button" id="addLot" aria-label="필지 입력칸 추가">+</button></div><div id="extra"></div>
 <label for="use">계획용도</label><div class="combo"><input id="use" value="근린생활시설" placeholder="용도 또는 초성 (예: ㄱㄹ)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="useList" aria-autocomplete="list"><ul id="useList" role="listbox" hidden></ul></div><button class="main" id="go">분석하기</button><button type="button" class="plain" id="demo">가상 대지로 미리보기</button>
-<details id="setup" open><summary>브이월드 연결</summary><label>인증키<input id="key" type="password" autocomplete="off"></label><label>인증키에 등록한 서비스 주소<input id="domain" placeholder="등록하지 않았으면 비워 두세요"></label>
-<label><input type="checkbox" id="remember">이 브라우저에 입력값과 인증키 저장</label><small>인증키는 브이월드 조회에만 쓰입니다. 여럿이 쓰는 PC에서는 저장하지 마세요.</small></details></form>
+<details id="setup" open><summary>브이월드 연결</summary><label>인증키<input id="key" type="password" autocomplete="off"></label>
+<label><input type="checkbox" id="remember">이 브라우저에 입력값과 인증키 저장</label><small>인증키는 브이월드 조회에만 쓰입니다. 여럿이 쓰는 PC에서는 저장하지 마세요.</small><details id="advanced"><summary>고급 설정</summary><label>인증키에 등록한 서비스 주소<input id="domain" placeholder="등록하지 않았으면 비워 두세요"></label></details></details></form>
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>서울시 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
 <label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
@@ -1321,7 +1321,7 @@ const Vworld = (() => {
     async function ask(path, params) {
       const r = (await call(`req/${path}`, { ...params, ...auth }))?.response;
       if (r?.status === "NOT_FOUND") return null;
-      if (r?.status !== "OK") throw new Error(`브이월드 오류: ${r?.error?.text || "알 수 없는 응답입니다"}${/KEY/.test(r?.error?.code || "") ? " 인증키와 서비스 주소가 발급 내용과 같은지 확인하세요." : ""}`);
+      if (r?.status !== "OK") throw new Error(`브이월드 오류: ${r?.error?.text || "알 수 없는 응답입니다"}${/KEY/.test(r?.error?.code || "") ? " 인증키와 서비스 주소(고급 설정)가 발급 내용과 같은지 확인하세요." : ""}`);
       return r;
     }
     return {
