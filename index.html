@@ -842,16 +842,17 @@ const Draw = (() => {
       return { at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out: [nx, ny] };
     });
   }
-  // 대지에 접한 도로 위의 레벨 지점. 접한 변을 따라 약 22m 간격으로, 도로 안쪽(중심 쪽, 최대 12m)에 둔다.
-  function roadPoints(m, step = 22) {
-    const nv = K.outward(K.largest(m.site)), out = [];
-    for (const f of m.fronts || []) {
+  // 대지에 접한 도로의 레벨 지점. 대지 레벨보다 넓게(접한 변 밖 32m까지), 드물게(30m 간격) 도로 위에 둔다.
+  function roadPoints(m, step = 30, reach = 32) {
+    const nv = K.outward(K.largest(m.site)), roads = (m.around || []).filter(p => p.jimok === "도"), out = [];
+    // 넓은 도로의 긴 변부터 자리를 잡는다.
+    for (const f of [...(m.fronts || [])].sort((p, q) => q.line.getLength() - p.line.getLength())) {
       const pts = K.pts(f.line), a = pts[0], b = pts.at(-1), [nx, ny, len] = nv(a, b);
       if (len < 1) continue;
-      const n = Math.max(1, Math.round(len / step)), off = Math.min(f.width * .65, 12);
-      for (let i = 0; i < n; i++) {
-        const t = (i + .5) / n, at = [a[0] + (b[0] - a[0]) * t + nx * off, a[1] + (b[1] - a[1]) * t + ny * off];
-        if (!out.some(q => Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) < 8)) out.push({ at, out: [nx, ny] });
+      const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, off = Math.min(f.width * .65, 12);
+      for (let k = -Math.floor((len / 2 + reach) / step); k <= (len / 2 + reach) / step; k++) {
+        const d = len / 2 + k * step, at = [a[0] + ux * d + nx * off, a[1] + uy * d + ny * off], pt = K.point(...at);
+        if (roads.some(p => p.geom.intersects(pt)) && !out.some(q => Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) < step * .75)) out.push({ at, out: [nx, ny] });
       }
     }
     return out;
