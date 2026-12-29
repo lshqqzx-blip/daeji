@@ -2142,7 +2142,7 @@ function summary() {
 function lawInfo() {
   const d = Region.db, z = model?.picked?.names || [], seoul = Region.isSeoul(Region.now);
   if (!d) { $("law").textContent = unknown || `${Region.now.name} 조례 자료${Region.failed.has(Region.now.file) ? "를 불러오지 못했습니다." : "를 불러오는 중입니다."}`; return; }
-  $("law").innerHTML = (unknown ? `${esc(unknown)}<br>` : "") + (Region.held && !seoul ? `<span class="warn">이 지역 조례가 최근 개정됐지만 새 내용을 자동으로 읽지 못했습니다. 아래 원문을 확인하세요.</span><br>` : "") + `${esc(Region.now.name)} 기준, 데이터 갱신일 ${esc(d.updated)}<br>` + Object.values(d.sources).map(s => `<a target="_blank" rel="noopener" href="${esc(encodeURI(s.url))}">${esc(seoul ? s.name.replace("서울특별시 ", "") : s.name)}</a> (시행 ${esc(s.effective)})`).join("<br>") +
+  $("law").innerHTML = (unknown ? `${esc(unknown)}<br>` : "") + (Region.held && !seoul ? `<span class="warn">이 지역 조례가 최근 바뀌었는데 주차·용도 별표 등 일부를 자동으로 읽지 못했습니다. 아래 원문을 확인하세요.</span><br>` : "") + `${esc(Region.now.name)} 기준, 데이터 갱신일 ${esc(d.updated)}<br>` + Object.values(d.sources).map(s => `<a target="_blank" rel="noopener" href="${esc(encodeURI(s.url))}">${esc(seoul ? s.name.replace("서울특별시 ", "") : s.name)}</a> (시행 ${esc(s.effective)})`).join("<br>") +
     (seoul ? z.map(n => d.zones[n].useTable).filter(Boolean).map(t => `<br><a target="_blank" rel="noopener" href="${esc(encodeURI(d.sources.plan.url))}">${esc(t.title.split("(")[0])} 별표</a>`).join("") : "");
 }
 // 검토 기준 칸 아래에 값의 출처를 적는다. 조례에서 온 값과 처음 넣어 둔 가정값만 표시하고, 다른 값으로 바꾸면 지운다.

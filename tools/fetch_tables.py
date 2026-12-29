@@ -6,13 +6,16 @@ pages, locks, L = {}, {}, threading.Lock()
 # 접속 맺기가 자주 실패하는 서버라 한 번 맺은 연결을 계속 쓴다.
 import requests
 T = threading.local()
+seen = {"ok": 0, "fail": 0}
 def curl(url, path, n=25):
     for _ in range(n):
+        if not seen["ok"] and seen["fail"] >= 60: return b""   # 서버에 아예 닿지 않으면 더 기다리지 않는다
         if not hasattr(T, "s"): T.s = requests.Session(); T.s.headers["User-Agent"] = "Mozilla/5.0"
         try:
             r = T.s.get(url, timeout=(3, 40))
+            seen["ok"] += 1
             if r.status_code == 200: path.write_bytes(r.content); return r.content
-        except requests.RequestException: del T.s
+        except requests.RequestException: seen["fail"] += 1; del T.s
     return b""
 def seq(p): return re.search(r"일련번호: '(\d+)'", (MD / p).read_text(encoding="utf-8"))[1]
 def current(p):
@@ -45,4 +48,4 @@ def one(a):
     if bad(b): print("FAIL", i, a["r"], a["n"], a["title"], flush=True); return
     tmp.rename(o)
 with c.ThreadPoolExecutor(12) as x: list(x.map(one, W))
-print("DONE", flush=True)
+print("DONE", seen, flush=True)
