@@ -1,4 +1,4 @@
-name: 서울시 검토기준 갱신
+name: 검토기준 갱신
 on:
   schedule:
     - cron: "17 21 * * *" # 매일 06:17 (한국시간)
@@ -9,16 +9,36 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: python3 update_seoul.py seoul.json
-      - run: |
-          git diff --quiet -- seoul.json && exit 0
+      - name: 서울시
+        id: seoul
+        continue-on-error: true
+        run: python3 update_seoul.py seoul.json
+      - name: 전국 시군구 (바뀐 지역만)
+        id: regions
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q olefile==0.47 requests
+          /tmp/venv/bin/python tools/update_regions.py regions
+      - name: 바뀐 자료 올리기
+        run: |
+          # 실패한 쪽은 앞의 자료를 그대로 둔다
+          [ "${{ steps.seoul.outcome }}" = success ] || git checkout -- seoul.json
+          [ "${{ steps.regions.outcome }}" = success ] || { git checkout -- regions; git clean -fdq regions; }
+          git add seoul.json regions
+          # 확인한 날짜만 바뀐 경우에는 올리지 않는다
+          if git diff --cached -I '"checked":' --quiet; then echo "바뀐 자료 없음"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "서울시 검토기준 갱신" seoul.json
+          git commit -q -m "조례 검토기준 갱신"
           git push
           # 자동 커밋만으로는 Pages가 다시 만들어지지 않아 직접 요청한다.
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: 실패 알림
+        if: steps.seoul.outcome != 'success' || steps.regions.outcome != 'success'
+        run: exit 1

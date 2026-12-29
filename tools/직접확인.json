@@ -1,0 +1,134 @@
+{
+ "강원특별자치도/원주시": {
+  "landscape": {
+   "src": "arch",
+   "number": "2592",
+   "value": {
+    "minSite": 200,
+    "smallSite": 300,
+    "smallPercent": 5,
+    "smallBy": "조례",
+    "byFloorArea": [
+     [
+      5000,
+      18
+     ],
+     [
+      2000,
+      15
+     ],
+     [
+      1000,
+      10
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "article": "제29조"
+   },
+   "근거": "제29조 표가 그림이라 눈으로 읽음"
+  }
+ },
+ "강원특별자치도/춘천시": {
+  "landscape": {
+   "src": "arch",
+   "number": "2077",
+   "value": {
+    "minSite": 200,
+    "smallSite": 300,
+    "smallPercent": 5,
+    "smallBy": "조례",
+    "byFloorArea": [
+     [
+      3000,
+      15
+     ],
+     [
+      2000,
+      10
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "article": "제26조"
+   },
+   "근거": "제26조 표가 그림이라 눈으로 읽음"
+  }
+ },
+ "강원특별자치도/평창군": {
+  "landscape": {
+   "src": "arch",
+   "number": "2992",
+   "value": {
+    "minSite": 200,
+    "smallSite": 300,
+    "smallPercent": 8,
+    "smallBy": "조례",
+    "byFloorArea": [
+     [
+      2000,
+      15
+     ],
+     [
+      0,
+      10
+     ]
+    ],
+    "article": "제16조"
+   },
+   "근거": "제16조"
+  }
+ },
+ "전남광주통합특별시/완도군": {
+  "landscape": {
+   "src": "arch",
+   "number": "3267",
+   "value": {
+    "minSite": 200,
+    "smallSite": 300,
+    "smallPercent": 5,
+    "smallBy": "조례",
+    "byFloorArea": [
+     [
+      0,
+      5
+     ]
+    ],
+    "article": "제26조"
+   },
+   "근거": "제26조 제1항제3호"
+  }
+ },
+ "전북특별자치도/김제시": {
+  "landscape": {
+   "src": "arch",
+   "number": "1881",
+   "value": {
+    "minSite": 200,
+    "smallSite": 300,
+    "smallPercent": 5,
+    "smallBy": "조례",
+    "byFloorArea": [
+     [
+      2000,
+      15
+     ],
+     [
+      1000,
+      10
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    "article": "제32조"
+   },
+   "근거": "제32조"
+  }
+ }
+}
