@@ -807,6 +807,8 @@ const Draw = (() => {
     for (const p of m.around) for (const [a, b] of spans(p.geom)) {
       for (const d of [a, b]) if (d > from + .5 && d < to - .5) out.push({ layer: "NEIGHBOR", pts: [[d, zAt(d) - 1.2], [d, zAt(d) + 1.2]] });
       if (b - a > 4) out.push(label("JIBUN", [(a + b) / 2, zAt((a + b) / 2) - 2], p.jimok === "도" ? `도로 ${(b - a).toFixed(0)}m` : `${p.jibun} ${p.jimok}`, 1.1));
+      // 지형을 불러온 경우 도로 가운데의 지반 레벨
+      if (b - a > 2 && p.jimok === "도" && m.roadLevels?.length) { const d = (a + b) / 2, z = G(d); out.push(label("DIM", [d, zAt(d) - 3.8], `EL ${z >= 0 ? "+" : ""}${z.toFixed(2)}`, 1.1)); }
     }
     for (const [e, z] of [[0, za - low], [len, zb - low]]) out.push({ layer: "SITE", pts: [[e, z - 1.5], [e, top]] });
     out.push(label("JIBUN", [from + 2, top - 1.5], ns ? "남 A" : "서 A", 1.5), label("JIBUN", [to - 2, top - 1.5], ns ? "A' 북" : "A' 동", 1.5), label("DIM", [len / 2, top - 1.5], "대상 대지", 1.3));
@@ -840,17 +842,33 @@ const Draw = (() => {
       return { at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out: [nx, ny] };
     });
   }
+  // 대지에 접한 도로 위의 레벨 지점. 접한 변을 따라 약 22m 간격으로, 도로 안쪽(중심 쪽, 최대 12m)에 둔다.
+  function roadPoints(m, step = 22) {
+    const nv = K.outward(K.largest(m.site)), out = [];
+    for (const f of m.fronts || []) {
+      const pts = K.pts(f.line), a = pts[0], b = pts.at(-1), [nx, ny, len] = nv(a, b);
+      if (len < 1) continue;
+      const n = Math.max(1, Math.round(len / step)), off = Math.min(f.width * .65, 12);
+      for (let i = 0; i < n; i++) {
+        const t = (i + .5) / n, at = [a[0] + (b[0] - a[0]) * t + nx * off, a[1] + (b[1] - a[1]) * t + ny * off];
+        if (!out.some(q => Math.hypot(q.at[0] - at[0], q.at[1] - at[1]) < 8)) out.push({ at, out: [nx, ny] });
+      }
+    }
+    return out;
+  }
   // m.edgeLevels: [{ at, out, z }]. r 은 점의 크기(m), 글자는 경계 바깥에 둔다.
   function levelMarks(m, r = 1) {
     return (m.edgeLevels || []).flatMap(({ at: [x, y], out: [nx, ny], z }) => [
       { layer: "LEVEL", closed: true, fill: "0D47A1", pts: [[x - r, y], [x, y + r], [x + r, y], [x, y - r], [x - r, y]] },
-      label("LEVEL", [x + nx * r * 5, y + ny * r * 3.5], `${z >= 0 ? "+" : ""}${z.toFixed(1)}`, r * 3)]);
+      label("LEVEL", [x + nx * r * 5, y + ny * r * 3.5], `${z >= 0 ? "+" : ""}${z.toFixed(1)}`, r * 3)]).concat((m.roadLevels || []).flatMap(({ at: [x, y], out: [nx, ny], z }) => [
+      { layer: "LEVEL", closed: true, fill: "FFFFFF", pts: [[x - r, y], [x, y + r], [x + r, y], [x, y - r], [x - r, y]] },
+      label("LEVEL", [x + nx * r * 6, y + ny * r * 6], `도로 ${z >= 0 ? "+" : ""}${z.toFixed(1)}`, r * 3)]));
   }
   function keyMap(m, dir) { // 단면 옆에 두는 지적도. 반환하는 b 는 그릴 범위
     const x = K.bounds(m.site), pad = EXT + 10, b = [x[0] - pad, x[1] - pad, x[2] + pad, x[3] + pad];
     return { b, shapes: [...ground(m, K.box(b)), ...outline("SITE", m.site), ...cutLine(m, dir), ...levelMarks(m, Math.max(x[2] - x[0], x[3] - x[1]) / 90 + .2)] };
   }
-  return { SUN, sunLimit, reviewSheet, outline, lines, label, ground, dims, review, zoneLines, zoneLabels, section, sectionEnds, sectionPos, cutLine, keyMap, edgePoints, levelMarks };
+  return { SUN, sunLimit, reviewSheet, outline, lines, label, ground, dims, review, zoneLines, zoneLabels, section, sectionEnds, sectionPos, cutLine, keyMap, edgePoints, roadPoints, levelMarks };
 })();
 
 // AutoCAD가 폭넓게 읽는 R12 형식, 한글은 CP949로 저장한다.
@@ -1657,9 +1675,18 @@ function edgeLevels(m, dir) {
     return { ...p, z: saved && Math.hypot(saved[0] - p.at[0], saved[1] - p.at[1]) < .5 ? saved[2] : ground(...p.at) };
   });
 }
-const sectionModel = (m, dir) => ({ ...m, sectionPos, groundZ: groundFor(m, dir), edgeLevels: edgeLevels(m, dir) });
+// 인접 도로의 높이. 직접 입력한 네 방향 레벨로는 대지 밖 높이를 알 수 없으므로, 지형을 불러온 경우에만 낸다.
+function roadLevels(m) {
+  if (!terrainGrid) return [];
+  const ground = Terrain.fromGrid(terrainGrid);
+  return Draw.roadPoints(m).map(p => {
+    const saved = terrainGrid.road?.find(q => Math.hypot(q[0] - p.at[0], q[1] - p.at[1]) < .5);
+    return { ...p, z: saved ? saved[2] : ground(...p.at) };
+  });
+}
+const sectionModel = (m, dir) => ({ ...m, sectionPos, groundZ: groundFor(m, dir), edgeLevels: edgeLevels(m, dir), roadLevels: roadLevels(m) });
 const levels = () => Object.fromEntries(["s", "n", "w", "e"].map(k => [k, parseFloat($(`z_${k}`).value)]));
-const LEVEL_NOTE = { "": "현황측량이나 수치지형도의 값을 넣으세요. 남북은 남측·북측, 동서는 서측·동측을 씁니다.", input: "입력한 레벨로 표시합니다. 일조와 규모 계산은 평지 기준 그대로입니다.",
+const LEVEL_NOTE = { "": "현황측량이나 수치지형도의 값을 넣으세요. 남북은 남측·북측, 동서는 서측·동측을 씁니다.", input: "입력한 레벨로 표시합니다. 일조와 규모 계산은 평지 기준 그대로입니다. 도로 레벨은 지형을 불러온 경우에만 표시합니다.",
   v3d: "브이월드 3D지도 지형에서 읽은 참고값입니다. 측량값이 아니므로 설계에는 현황측량 값을 넣으세요.",
   ref: "참고값입니다. 위성 지형자료(약 30m 해상도)라 주변 건물의 영향과 수 m의 오차가 있을 수 있습니다. 설계에는 측량값을 넣으세요." };
 const heights = () => [0, 1, 2, 3, 4].map(i => { const v = parseFloat($(`h_${i}`).value); return v > 0 ? v : null; });
@@ -1987,7 +2014,7 @@ async function busy(btn, fn) { btn.disabled = true; try { await fn(); } catch (e
 $("form").addEventListener("submit", run);
 $("demo").addEventListener("click", () => show(demoData(), true));
 $("dxf").addEventListener("click", e => busy(e.target, async () => { if (!dxfParts().length) return say("DXF에 담을 도면을 하나 이상 고르세요.", "bad"); download(new Blob([Dxf.write(dxfShapes(model))]), fileName("dxf")); say("DXF를 저장했습니다. 단위는 m, 좌표계는 EPSG:5186입니다.", "ok"); }));
-$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, plan, heightLimit: (demo || await Heritage.load(), heightLimit(model)), place: await placeForDeck(), permit: (p => ({ ...p, staleText: p.stale.length ? staleNote(p.stale) : "" }))(permitData(model)), heritage: demo ? null : (await Heritage.load(), heritageData(model)), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
+$("ppt").addEventListener("click", e => busy(e.target, async () => { say("PPT를 만드는 중입니다."); download(await Deck.make({ ...model, plan, heightLimit: (demo || await Heritage.load(), heightLimit(model)), place: await placeForDeck(), permit: (p => ({ ...p, staleText: p.stale.length ? staleNote(p.stale) : "" }))(permitData(model)), heritage: demo ? null : (await Heritage.load(), heritageData(model)), hidden, reviewOff, heights: heights(), levelSource, sectionPos, groundNs: groundFor(model, "ns"), groundEw: groundFor(model, "ew"), edgeLevels: edgeLevels(model, sectionDir), roadLevels: roadLevels(model) }, info()).write({ outputType: "blob" }), fileName("pptx")); say("PPT를 저장했습니다.", "ok"); }));
 document.querySelector("[role=tablist]").addEventListener("click", e => { const t = e.target.closest("[role=tab]"); if (t) { tab = t.dataset.tab; draw(); } });
 const toggle = el => { const id = el.dataset.pnu; data.chosen.has(id) ? data.chosen.delete(id) : data.chosen.add(id); if (!demo) syncLot(id, data.chosen.has(id)); update(); loadUses(); };
 $("sheet").addEventListener("click", e => { if (tab !== "map") return; const p = e.target.closest(".lot"); if (p) toggle(p); });
@@ -2021,12 +2048,12 @@ $("terrain").addEventListener("click", async e => {
   if (e.target.id !== "fetchLevels" || !model) return;
   const site = model.site, btn = e.target; btn.disabled = true; $("levelNote").textContent = "브이월드 3D 지형을 받는 중입니다. 최대 40초 걸립니다.";
   try {
-    const { grid, points: cells } = Terrain.gridPoints(Core.bounds(site)), edge = Draw.edgePoints(site).map(p => p.at), points = [...Draw.sectionEnds(site, "ns"), ...Draw.sectionEnds(site, "ew"), ...edge, ...cells], key = $("key").value.trim();
+    const { grid, points: cells } = Terrain.gridPoints(Core.bounds(site)), edge = Draw.edgePoints(site).map(p => p.at), road = Draw.roadPoints(model).map(p => p.at), points = [...Draw.sectionEnds(site, "ns"), ...Draw.sectionEnds(site, "ew"), ...edge, ...road, ...cells], key = $("key").value.trim();
     let z, source = "v3d", why = "";
     try { if (!key) throw new Error("브이월드 인증키가 없습니다."); z = await Terrain.vworldHeights(points, key, $("domain").value.trim() || (/^https?:/.test(location.protocol) ? location.origin : "")); }
     catch (err) { why = err.message; source = "ref"; z = await Promise.all(points.map(Terrain.height)); }
     if (model?.site !== site) return;
-    ["s", "n", "w", "e"].forEach((k, i) => $(`z_${k}`).value = z[i].toFixed(1)); terrainGrid = { ...grid, edge: edge.map((p, i) => [...p, z[4 + i]]), z: z.slice(4 + edge.length) }; levelSource = source; draw();
+    ["s", "n", "w", "e"].forEach((k, i) => $(`z_${k}`).value = z[i].toFixed(1)); terrainGrid = { ...grid, edge: edge.map((p, i) => [...p, z[4 + i]]), road: road.map((p, i) => [...p, z[4 + edge.length + i]]), z: z.slice(4 + edge.length + road.length) }; levelSource = source; draw();
     if (why) $("levelNote").textContent += ` (브이월드 3D 지형 실패: ${why})`;
   } catch (err) { $("levelNote").textContent = `${err.message} 값을 직접 넣어주세요.`; }
   finally { btn.disabled = false; }
