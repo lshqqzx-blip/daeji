@@ -65,7 +65,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <details id="setup" open><summary>브이월드 연결</summary><label>인증키<input id="key" type="password" autocomplete="off"></label>
 <label><input type="checkbox" id="remember">이 브라우저에 입력값과 인증키 저장</label><small>인증키는 브이월드 조회에만 쓰입니다. 여럿이 쓰는 PC에서는 저장하지 마세요.</small><details id="advanced"><summary>고급 설정</summary><label>인증키에 등록한 서비스 주소<input id="domain" placeholder="등록하지 않았으면 비워 두세요"></label></details></details></form>
 <details open><summary>검토 기준</summary><label><input type="checkbox" id="auto" checked>시·군·구 조례 값 자동 적용</label><small>용도지역과 용도에 맞춰 건폐율, 용적률, 주차를 넣습니다. 값을 직접 고치면 자동 적용이 꺼집니다. 건축선 후퇴, 이격, 층고는 조례 값이 아닌 가정값입니다.</small><div id="rules"></div><small id="law"></small>
-<label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>주변 표시 범위 (m, 다음 분석부터 적용)<input id="radius" type="number" value="80" min="30" max="200"></label></details></aside>
+<label>정북일조<select id="sun"><option value="auto">자동 (용도지역에 따라)</option><option value="yes">적용</option><option value="no">적용 안 함</option></select></label><label>도면 표시 범위 (대지 밖 m, 비우면 대지 크기에 맞춤)<input id="radius" type="number" placeholder="자동" min="10" max="200"></label></details></aside>
 <main><p id="status" role="status">지번을 넣고 분석을 시작하세요.</p>
 <nav role="tablist" aria-label="도면"><button role="tab" data-tab="map">지적도</button><button role="tab" data-tab="zoning">토지이용계획</button><button role="tab" data-tab="notice">검토</button><button role="tab" data-tab="permit">용도별 검토</button><button role="tab" data-tab="ordin">관련 조례</button><button role="tab" data-tab="review">건축선·일조</button><button role="tab" data-tab="section">대지 단면</button><button role="tab" data-tab="location">위치도</button><button role="tab" data-tab="outline">설계개요</button></nav>
 <div id="sheet"><p id="empty">아직 도면이 없습니다. 인증키가 없어도 '가상 대지로 미리보기'로 화면을 볼 수 있습니다.</p></div>
@@ -719,7 +719,15 @@ const Core = (() => {
     return { head, rows, notes, relaxed };
   }
 
-  return { capacity, F, C, line, point, poly, box, read, parts, polys, strings, pts, ring, bounds, inside, largest, union, mitre, parcel, merge, edges, outward, frontages, sweep, envelope, stack, parking, EMPTY };
+  // 대지 크기에 맞춘 도면 범위(m). pad 는 지적도·토지이용계획에서 대지 밖으로 보일 거리, ext 는 대지 단면이 대지 밖으로 뻗는 길이.
+  // 작은 대지는 범위를 좁혀 크게 보이게 한다. 긴 대지는 긴 변의 60% 이상을 남긴다.
+  function extent(site) {
+    const A = site.getArea(), b = bounds(site), dim = Math.max(b[2] - b[0], b[3] - b[1]);
+    const byArea = [[200, 20], [500, 28], [1000, 38], [3000, 55], [10000, 80]].find(([max]) => A < max)?.[1] ?? 100;
+    return { pad: Math.round(Math.min(200, Math.max(byArea, dim * .6))), ext: Math.round(Math.min(35, Math.max(16, dim * .85))) };
+  }
+
+  return { extent, capacity, F, C, line, point, poly, box, read, parts, polys, strings, pts, ring, bounds, inside, largest, union, mitre, parcel, merge, edges, outward, frontages, sweep, envelope, stack, parking, EMPTY };
 })();
 
 // 설계개요. 앞 단계에서 정해지는 값은 자동으로 채우고, 계획 값(plan)은 사용자가 입력한다. 화면, 규모 검토의 계획안 열, PPT가 함께 쓴다.
@@ -846,7 +854,7 @@ const Draw = (() => {
     const hole = m.site.buffer(25);
     return m.zones.filter(z => z.cls !== "facility").flatMap(z => { const g = z.geom.intersection(frame).difference(hole); return g.getArea() > 200 ? [label("ZONE", K.inside(K.largest(g)), z.name, 2)] : []; });
   }
-  const EXT = 35, STOREY = 3.3; // 단면에 보여 줄 대지 바깥 길이(m), 주변 건물 추정 층고(m)
+  const STOREY = 3.3; // 주변 건물 추정 층고(m)
   // 남북(ns) 단면선의 위치는 x, 동서(ew) 단면선의 위치는 y 다. 대지를 벗어나지 않게 맞춘다.
   function sectionPos(site, dir, pos) {
     const [x0, y0, x1, y1] = K.bounds(site), [lo, hi] = dir !== "ew" ? [x0, x1] : [y0, y1];
@@ -863,7 +871,7 @@ const Draw = (() => {
     const { env, site, base } = m, ns = dir !== "ew", axis = ns ? 1 : 0, ends = sectionEnds(site, dir, m.sectionPos?.[dir]);
     const o = ends[0][axis], len = ends[1][axis] - o, at = ends[0][1 - axis], xy = d => ns ? [at, o + d] : [o + d, at];
     const known = !!m.groundZ, G = d => known ? m.groundZ(...xy(d)) : 0;
-    const from = -EXT, to = len + EXT, cut = K.line([xy(from), xy(to)]);
+    const EXT = K.extent(site).ext, from = -EXT, to = len + EXT, cut = K.line([xy(from), xy(to)]);
     const spans = g => K.strings(g.intersection(cut)).map(l => { const b = K.bounds(l); return [b[axis] - o, b[axis + 2] - o]; }).filter(q => q[1] - q[0] > .3);
     const span = g => { const list = spans(g); return list.length ? [Math.min(...list.map(q => q[0])), Math.max(...list.map(q => q[1]))] : null; };
     const xsOf = (a, b) => { const n = Math.max(1, Math.ceil((b - a) / 2)); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); };
@@ -902,7 +910,7 @@ const Draw = (() => {
   }
   // 지적도 위의 단면선. 화살표는 단면을 바라보는 방향이다.
   function cutLine(m, dir) {
-    const ns = dir !== "ew", [a, b] = sectionEnds(m.site, dir, m.sectionPos?.[dir]), axis = ns ? 1 : 0;
+    const ns = dir !== "ew", [a, b] = sectionEnds(m.site, dir, m.sectionPos?.[dir]), axis = ns ? 1 : 0, EXT = K.extent(m.site).ext;
     const p = [...a], q = [...b]; p[axis] -= EXT; q[axis] += EXT;
     return [{ layer: "CUT", pts: [p, q] }, label("CUT", ns ? [p[0], p[1] - 3] : [p[0] - 3, p[1]], "A", 3), label("CUT", ns ? [q[0], q[1] + 3] : [q[0] + 3, q[1]], "A'", 3),
       ...[p, q].map(e => ({ layer: "CUT", pts: ns ? [e, [e[0] - 4, e[1]], [e[0] - 2.5, e[1] + 1], [e[0] - 4, e[1]], [e[0] - 2.5, e[1] - 1]] : [e, [e[0], e[1] + 4], [e[0] - 1, e[1] + 2.5], [e[0], e[1] + 4], [e[0] + 1, e[1] + 2.5]] }))];
@@ -918,8 +926,9 @@ const Draw = (() => {
       return { at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out: [nx, ny] };
     });
   }
-  // 대지에 접한 도로의 레벨 지점. 대지 레벨보다 넓게(접한 변 밖 32m까지), 드물게(30m 간격) 도로 위에 둔다.
-  function roadPoints(m, step = 30, reach = 32) {
+  // 대지에 접한 도로의 레벨 지점. 대지 레벨보다 넓게(접한 변 밖 단면 범위까지), 드물게 도로 위에 둔다.
+  function roadPoints(m) {
+    const { ext } = K.extent(m.site), reach = ext - 3, step = Math.max(18, ext * .85);
     const nv = K.outward(K.largest(m.site)), roads = (m.around || []).filter(p => p.jimok === "도"), out = [];
     // 넓은 도로의 긴 변부터 자리를 잡는다.
     for (const f of [...(m.fronts || [])].sort((p, q) => q.line.getLength() - p.line.getLength())) {
@@ -942,7 +951,7 @@ const Draw = (() => {
       label("LEVEL", [x + nx * r * 6, y + ny * r * 6], `도로 ${z >= 0 ? "+" : ""}${z.toFixed(1)}`, r * 3)]));
   }
   function keyMap(m, dir) { // 단면 옆에 두는 지적도. 반환하는 b 는 그릴 범위
-    const x = K.bounds(m.site), pad = EXT + 10, b = [x[0] - pad, x[1] - pad, x[2] + pad, x[3] + pad];
+    const x = K.bounds(m.site), pad = K.extent(m.site).ext + 6, b = [x[0] - pad, x[1] - pad, x[2] + pad, x[3] + pad];
     return { b, shapes: [...ground(m, K.box(b)), ...outline("SITE", m.site), ...cutLine(m, dir), ...levelMarks(m, Math.max(x[2] - x[0], x[3] - x[1]) / 90 + .2)] };
   }
   return { SUN, sunLimit, reviewSheet, outline, lines, label, ground, dims, review, zoneLines, zoneLabels, section, sectionEnds, sectionPos, cutLine, keyMap, edgePoints, roadPoints, levelMarks };
@@ -1854,7 +1863,10 @@ function rules() {
 }
 function say(text, kind = "") { $("status").textContent = text; $("status").className = kind; }
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const radius = () => Math.min(200, Math.max(30, parseFloat($("radius").value) || 80));
+// 도면에 보이는 범위. 비워 두면 대지 크기에 맞춘다. 주변 자료는 화면 범위와 상관없이 80m 이상 받는다.
+const manualRadius = () => { const v = parseFloat($("radius").value); return v > 0 ? Math.min(200, Math.max(10, v)) : null; };
+const padFor = site => manualRadius() ?? Core.extent(site).pad;
+const radius = () => Math.max(80, manualRadius() ?? 0);
 
 const lotInputs = () => [$("addr"), ...document.querySelectorAll("#extra input")];
 const addrText = () => lotInputs().map(i => i.value.trim()).filter(Boolean).join(", ");
@@ -1882,11 +1894,11 @@ function save() {
   try {
     savePlan();
     if (!$("remember").checked) return localStorage.removeItem(KEY);
-    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: addrText(), use: $("use").value, sun: $("sun").value, radius: $("radius").value, auto: $("auto").checked, dxf: dxfParts(), heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
+    localStorage.setItem(KEY, JSON.stringify({ key: $("key").value, domain: $("domain").value, addr: addrText(), use: $("use").value, sun: $("sun").value, extent: $("radius").value, auto: $("auto").checked, dxf: dxfParts(), heights: [0, 1, 2, 3, 4].map(i => $(`h_${i}`).value), rules: Object.fromEntries(RULES.map(([k]) => [k, $(`r_${k}`).value])) }));
   } catch { /* 저장이 막힌 브라우저에서는 기억하지 않는다 */ }
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun", "radius"]) if (s[k]) k === "addr" ? setAddr(s[k]) : $(k).value = s[k]; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; if (s.dxf) dxfBoxes().forEach(i => i.checked = s.dxf.includes(i.value)); s.heights?.forEach((v, i) => $(`h_${i}`).value = v); } catch { /* 저장된 값 없음 */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (!s) return; for (const k of ["key", "domain", "addr", "use", "sun"]) if (s[k]) k === "addr" ? setAddr(s[k]) : $(k).value = s[k]; if (s.extent) $("radius").value = s.extent; for (const [k] of RULES) if (s.rules?.[k]) $(`r_${k}`).value = s.rules[k]; $("remember").checked = true; $("auto").checked = s.auto !== false; if (s.dxf) dxfBoxes().forEach(i => i.checked = s.dxf.includes(i.value)); s.heights?.forEach((v, i) => $(`h_${i}`).value = v); } catch { /* 저장된 값 없음 */ }
 }
 
 function svg(shapes, b, pick, unit) {
@@ -2164,7 +2176,7 @@ function update() {
     Region.use(region || Region.NONE);
     const loaded = region && Region.have(region);
     if (region && !loaded && !Region.failed.has(region.file)) { const d = data; Region.load(region).then(() => { if (data === d) update(); }); }
-    model = analyse(data, rules(), radius(), { auto: $("auto").checked, address: loaded ? address : null, use: info().use });
+    model = analyse(data, rules(), padFor(Core.union(data.all.filter(p => data.chosen.has(p.pnu)).map(p => p.geom))), { auto: $("auto").checked, address: loaded ? address : null, use: info().use });
     model.useError = data.useError;
     if (unknown) model.notes.push(unknown);
     else if (!loaded) model.notes.push(Region.failed.has(region.file) ? `${region.name} 조례 자료를 불러오지 못해 앞서 넣은 값과 건축법의 일조 기준으로 계산했습니다. 검토 기준을 직접 확인하세요.` : `${region.name} 조례 자료를 불러오는 중입니다.`);
@@ -2174,7 +2186,7 @@ function update() {
   catch (e) { model = null; $("summary").innerHTML = ""; say(/Topology|non-noded|side location/.test(`${e.name} ${e.message}`) ? "필지 경계가 복잡해 도형 계산에 실패했습니다. 지번을 알려주시면 고치겠습니다." : e.message, "bad"); if (/Topology|non-noded/.test(e.message)) console.error(e); }
   $("dxf").disabled = $("ppt").disabled = !model; markRules(); draw();
 }
-function show(d, isDemo) { Region.failed.clear(); openPlan(isDemo ? "demo" : d.inputPnus?.[0] || [...d.chosen][0]); hidden.clear(); reviewOff.clear(); ["s", "n", "w", "e"].forEach(k => $(`z_${k}`).value = ""); levelSource = ""; sectionPos = {}; terrainGrid = null; autoFetched = false; data = d; demo = isDemo; model = null; placeCache = {}; const b = Core.bounds(Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom))), r = radius(); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
+function show(d, isDemo) { Region.failed.clear(); openPlan(isDemo ? "demo" : d.inputPnus?.[0] || [...d.chosen][0]); hidden.clear(); reviewOff.clear(); ["s", "n", "w", "e"].forEach(k => $(`z_${k}`).value = ""); levelSource = ""; sectionPos = {}; terrainGrid = null; autoFetched = false; data = d; demo = isDemo; model = null; placeCache = {}; const lot = Core.union(d.all.filter(p => d.chosen.has(p.pnu)).map(p => p.geom)), b = Core.bounds(lot), r = padFor(lot); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; document.body.classList.add("loaded"); tab = "map"; update(); }
 
 async function run(ev) {
   ev.preventDefault();
@@ -2199,8 +2211,9 @@ const dxfParts = () => dxfBoxes().filter(i => i.checked).map(i => i.value);
 // 고른 도면만 담는다. 각 도면은 CAD 레이어가 나뉘어 있다.
 const dxfShapes = (m, parts = dxfParts()) => {
   const on = k => parts.includes(k);
-  return [...(on("cada") ? [...Draw.ground(m, m.frame), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site), ...Draw.levelMarks(sectionModel(m, sectionDir), .5)] : []),
-    ...(on("zoning") ? Zoning.cad(m, m.frame) : []),
+  const wide = Core.box((([x0, y0, x1, y1], r) => [x0 - r, y0 - r, x1 + r, y1 + r])(Core.bounds(m.site), Math.max(80, padFor(m.site))));
+  return [...(on("cada") ? [...Draw.ground(m, wide), ...Draw.outline("SITE", m.site), ...Draw.dims(m.site), ...Draw.levelMarks(sectionModel(m, sectionDir), .5)] : []),
+    ...(on("zoning") ? Zoning.cad(m, wide) : []),
     ...(on("review") ? [...Draw.review({ ...m, heights: heights() }), ...(on("cada") ? [] : Draw.outline("SITE", m.site))] : []),
     ...(on("cut") ? Draw.cutLine(sectionModel(m, sectionDir), sectionDir) : [])];
 };
@@ -2267,6 +2280,9 @@ $("location").addEventListener("click", e => {
 $("permit").addEventListener("change", e => { if (e.target.id === "hz_h") { hzHeight = plan.height = e.target.value; savePlan(); summary(); } else if (e.target.id === "hz_roof") hzRoof = e.target.value; else return; const top = $("permit").scrollTop; permitView(); $("permit").scrollTop = top; });
 $("ordinKind").addEventListener("change", e => { ordinKind = e.target.value; ordinView(); });
 let ordinTimer; $("ordinQuery").addEventListener("input", e => { ordinQuery = e.target.value; clearTimeout(ordinTimer); ordinTimer = setTimeout(ordinView, 200); });
+$("radius").addEventListener("change", () => {
+  if (data) { const lot = Core.union(data.all.filter(p => data.chosen.has(p.pnu)).map(p => p.geom)), b = Core.bounds(lot), r = padFor(lot); view = [b[0] - r, b[1] - r, b[2] + r, b[3] + r]; update(); }
+});
 $("rules").addEventListener("input", markRules);
 $("rules").addEventListener("change", () => { $("auto").checked = false; update(); }); $("auto").addEventListener("change", update); $("use").addEventListener("change", update); $("sun").addEventListener("change", update);
 $("remember").addEventListener("change", save);
