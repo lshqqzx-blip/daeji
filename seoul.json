@@ -1,6 +1,6 @@
 {
  "region": "서울특별시",
- "updated": "2026-12-28",
+ "updated": "2026-12-31",
  "sources": {
   "plan": {
    "name": "서울특별시 도시계획 조례",
@@ -27,13 +27,13 @@
  "decrees": {
   "natl": {
    "name": "국토의 계획 및 이용에 관한 법률 시행령",
-   "number": "36878",
-   "effective": "2026-12-03"
+   "number": "37050",
+   "effective": "2027-01-01"
   },
   "bld": {
    "name": "건축법 시행령",
-   "number": "36817",
-   "effective": "2026-11-12"
+   "number": "37050",
+   "effective": "2027-01-01"
   }
  },
  "zones": {
